@@ -1,6 +1,6 @@
 # Tinker AI Lab — Full Reproducible Knowledge Base (llms-full.txt)
 
-> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 70 reproducible guides, hardware manifests, known limits, verification checklists, 65 model & 105 hardware VRAM reference specs, 13 diagnostic decision trees, and 70 default configuration artifacts in English and Simplified Chinese.
+> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 72 reproducible guides, hardware manifests, known limits, verification checklists, 67 model & 109 hardware VRAM reference specs, 13 diagnostic decision trees, and 72 default configuration artifacts in English and Simplified Chinese.
 
 ## Apple Silicon Mac Local Model Benchmark: Fixed Tasks, Quantization, Context & Speed
 ### 一台现有 Mac 的本地模型实测：固定任务、模型版本、量化、上下文和速度
@@ -5150,6 +5150,166 @@ vllm serve baidu/ERNIE-5.5-Flash-FP8 \
 
 ---
 
+## SC26 Air-Cooled LPDDR6 & Photonic Inference vs Production Engine Leaps: Axelera Titania (128GB LPDDR6 · 2.46 TB/s · 4U AX8 1TB) & Q.ANT NPU Gen 2+ (Optical DFT) vs vLLM v0.34.0 (Extensible KV + Block 64) & SGLang Paged Experts
+### SC26 风冷 LPDDR6 芯粒与光子协处理器对决引擎架构跃迁：Axelera Titania（128GB LPDDR6 · 2.46 TB/s · 4U AX8 1TB）与 Q.ANT NPU Gen 2+（光学 DFT）对比 vLLM v0.34.0（动态扩展 KV + Block 64）与 SGLang Paged Experts
+
+- **URL (EN)**: https://tinker-ai.com/guides/sc26-axelera-titania-lpddr6-qant-photonic-vs-vllm-034-extensible-kv-sglang-paged-experts/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/sc26-axelera-titania-lpddr6-qant-photonic-vs-vllm-034-extensible-kv-sglang-paged-experts/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: Axelera Titania SiP (128GB LPDDR6) / AX8 4U Server (1TB LPDDR6), Q.ANT NPU Gen 2+ (PCIe Photonic), & NVIDIA Blackwell / Hopper or AMD MI355X Serving Nodes
+- **Tested Hardware (ZH)**: Axelera Titania SiP（128GB LPDDR6）/ AX8 4U 风冷服务器（1TB LPDDR6）、Q.ANT NPU Gen 2+（PCIe 光子卡）与 NVIDIA Blackwell / Hopper 及 AMD MI355X 推理节点
+- **Pinned Versions**: vLLM v0.34.0 (Extensible KV + Model Runner V2), SGLang (--enable-paged-experts + Megakernels), Axelera Titania D-IMC / AX8 SDK Roadmap (Q3 2027), Q.ANT NPU Gen 2+ Hybrid Photonic Co-Processor
+- **Verified Date**: 2026-11-30
+- **Evidence Level**: Spec-derived estimate (not lab-measured yet)
+- **Offline Boundary**: 100% Air-Gapped On-Premise Serving (After Model Pull) — Both vLLM v0.34.0 and SGLang servers run completely air-gapped on local weights; Titania and Q.ANT hardware target on-premise air-cooled data centers and workstations.
+
+**Direct Summary (EN)**: Dissects two SC26 non-HBM / non-liquid inference architectures—Axelera AI Titania (128GB LPDDR6 per dual-chiplet SiP @ 2.46 TB/s, 8-SiP 4U air-cooled AX8 at 1TB / 19.6 TB/s / 5–6 kW) and Q.ANT NPU Gen 2+ (TFLN photonic co-processor with native optical DFTs)—alongside two major late-November 2026 serving leaps: vLLM v0.34.0 (default Extensible KV Cache, block size 64, V1 Runner removal) and SGLang Paged Experts / persistent megakernels.
+**核心结论 (ZH)**: 深度拆解 SC26 两大跳出 HBM 与液冷依赖的推理硬件路线——Axelera AI Titania（单双芯粒 SiP 配 128GB LPDDR6 @ 2.46 TB/s，8 颗组成 4U 风冷 AX8 整机达 1TB / 19.6 TB/s / 5–6 kW）与 Q.ANT NPU Gen 2+（薄膜铌酸锂光子协处理器，原生支持光学离散傅里叶变换 DFT），并结合 2026 年 11 月两大主流推理引擎跃迁：vLLM v0.34.0（默认动态扩展 KV 缓存、Block Size 64、移除 V1 Runner）与 SGLang `--enable-paged-experts` 及持久化 Megakernels 实战指南。
+
+**Known Limits & Failure Boundaries**:
+- Numbers are synthesized from SC26 disclosures and November 2026 vLLM v0.34.0 / SGLang engineering benchmarks (spec-estimate), not yet run on our in-house bench.
+- Axelera Titania / AX8 mass production is scheduled for Q3 2027; Q.ANT Gen 2+ disclosed optical DFT / instruction-set capabilities at SC26 without publishing electrical board TDP or memory figures.
+- vLLM v0.34.0 removes Model Runner V1 completely and defaults gpu_memory_utilization to 1.0 under Extensible KV Cache—legacy scripts passing VLLM_USE_V2_MODEL_RUNNER=0 or conflicting memory fractions will fail or mis-size.
+- [ZH] 本文硬件参数与吞吐数据基于 SC26 公开披露与 2026 年 11 月 vLLM v0.34.0 / SGLang 官方基准整理（spec-estimate），尚未在工坊自有集群复测。
+- [ZH] Axelera Titania 与 AX8 计划于 2027 年 Q3 大规模量产；Q.ANT NPU Gen 2+ 在 SC26 重点披露光学 DFT 与注意力替代架构，尚未公布电学 TDP 与板载显存规格。
+- [ZH] vLLM v0.34.0 已彻底移除 Model Runner V1 且动态扩展 KV 默认占用全部空闲显存（等效 `gpu_memory_utilization=1.0`），旧脚本中残留 `VLLM_USE_V2_MODEL_RUNNER=0` 会直接启动崩溃。
+
+#### 1. Axelera Titania & AX8 vs Q.ANT NPU Gen 2+: Air-Cooled LPDDR6 & Photonic Compute / 1. Axelera Titania / AX8 对决 Q.ANT NPU Gen 2+：风冷 LPDDR6 与光子协处理路线拆解
+Unveiled ahead of SC26 on November 12, 2026, **Axelera AI Titania** scales Digital In-Memory Computing (**D-IMC**) from edge cards into rack-ready inference without HBM shortages or liquid cooling. Built on **TSMC N4C**, each Titania chiplet pairs **32 AI cores**, **16 programmable RISC-V compute cores**, and **128 MB** of shared SRAM (`1.25 PFLOPS` FP8). Two chiplets linked over **UCIe** form a **400W System-in-Package (SiP)** delivering **2.5 PFLOPS FP8** (native FP8/FP4), **128 GB of LPDDR6** at **2,458 GB/s (`~2.46 TB/s`)**, `1.28 TB/s` scale-up links, and **PCIe Gen6 x16**. Eight SiPs populate the **AX8 4U air-cooled server**—reaching **1 TB LPDDR6**, **20 PFLOPS FP8**, and **19.6 TB/s aggregate bandwidth** inside a **5–6 kW** envelope that fits standard 15kW–30kW enterprise racks (mass production targeted Q3 2027 across PCIe and OCP UBB). Alongside it at SC26, **Q.ANT NPU Gen 2+** advanced its thin-film lithium niobate (**TFLN**) PCIe photonic co-processor by adding native **optical Discrete Fourier Transforms (DFTs)** and nonlinear optical blocks executed in a single pass of light—demonstrated in hybrid LLM runs alongside AMD GPUs to replace heavy attention matrix passes, though Q.ANT disclosed optical instruction-set milestones rather than electrical memory/TDP specs.
+2026 年 11 月 12 日于 SC26 前夕发布的 **Axelera AI Titania** 将第三代数字存内计算（**D-IMC**）与可编程 RISC-V 算核推向机柜级推理，彻底绕开 HBM 产能瓶颈与液冷改造门槛。基于 **TSMC N4C** 工艺，单颗 Titania 芯粒集成 **32 个 AI 核心**、**16 个计算核** 与 **128 MB** 簇共享 SRAM（`1.25 PFLOPS` FP8）；两颗芯粒通过 **UCIe** 互连组成 **400W SiP 封装**，提供 **2.5 PFLOPS FP8**（原生支持 FP8/FP4）、**128 GB LPDDR6**（**2,458 GB/s ≈ 2.46 TB/s**）、`1.28 TB/s` 纵向扩展带宽与 **PCIe Gen6 x16**。八颗 SiP 装入标准 **AX8 4U 风冷服务器**，单机即可获得 **1 TB LPDDR6**、**20 PFLOPS FP8** 与 **19.6 TB/s 总带宽**，典型功耗仅 **5–6 kW**，可直接插进传统 15kW–30kW 风冷机柜（规划 2027 Q3 量产 PCIe 卡与 OCP UBB 基板）。同场亮相的 **Q.ANT NPU Gen 2+** 则基于薄膜铌酸锂（**TFLN**）光子芯片在 PCIe 协处理器上首次落地**原生光学离散傅里叶变换（Optical DFT）**与光学非线性激活，并在 SC26 与 AMD GPU 协同演示单次光路替代传统注意力计算（注：Q.ANT 本次仅披露光学指令集与算法突破，未公开板载内存与电学功耗参数）。
+
+**SC26 Non-HBM / Photonic Inference Hardware Comparison vs Conventional GPU Memory / SC26 绕开 HBM/液冷的新一代推理架构规格对比**
+| Platform / Architecture (平台 / 架构) | Memory Pool & Bandwidth (内存容量与带宽) | Compute & Cooling Envelope (峰值算力与散热形态) | Production Role & Timeline (定位与上市节奏) |
+| --- | --- | --- | --- |
+| Axelera Titania Dual-Chiplet SiP (TSMC N4C) / Axelera Titania 双芯粒 SiP（TSMC N4C） | 128 GB LPDDR6 · 2,458 GB/s + 256 MB SRAM / 128 GB LPDDR6 · 2,458 GB/s + 256 MB SRAM | 2.5 PFLOPS FP8 (FP8/FP4) · 400W Air-Cooled / 2.5 PFLOPS FP8（FP8/FP4）· 400W 风冷 | Drop-in PCIe / OCP UBB inference (Q3 2027) / 标准 PCIe / OCP UBB 推理卡（2027 Q3 量产） |
+| Axelera AX8 4U Server (8x Titania SiP) / Axelera AX8 4U 风冷服务器（8× Titania SiP） | 1 TB LPDDR6 · 19.6 TB/s aggregate / 1 TB LPDDR6 · 19.6 TB/s 总带宽 | 20 PFLOPS FP8 · 5–6 kW (15–30kW air racks) / 20 PFLOPS FP8 · 5–6 kW（直插常规风冷柜） | 280B–1T MoE FP8/Q8_0 rack-scale inference / 280B–1T MoE 旗舰模型企业风冷本地推理 |
+| Q.ANT NPU Gen 2+ (TFLN Photonic PCIe) / Q.ANT NPU Gen 2+（TFLN 光子 PCIe 卡） | Undisclosed at SC26 (host-assisted hybrid) / SC26 未公开显存指标（协同主机内存运行） | Single-pass Optical DFT + nonlinear ops · PCIe / 单次光路原生 Optical DFT 与非线性算子 · PCIe | Co-processor alongside AMD GPUs for attention offload / 搭配 AMD GPU 协同分担注意力/傅里叶变换算子 |
+
+#### 2. vLLM v0.34.0 Breaking Defaults: Extensible KV Cache, Block Size 64 & Model Runner V2 / 2. vLLM v0.34.0 核心重构实战：默认动态扩展 KV Cache、Block Size 64 与移除 V1 Runner
+Released November 16, 2026 with over 1,000 commits, **vLLM v0.34.0** changes three production defaults that break naive upgrade scripts. First, **Extensible KV Cache is now active by default**: instead of guessing headroom with a static `gpu_memory_utilization` fraction before CUDA graphs allocate, vLLM measures **actual free VRAM after CUDA graph capture and model warmup**, effectively defaulting `gpu_memory_utilization` to `1.0`. On memory-heavy MoE models this unlocks `+20–50%` more KV slots and faster long-prompt TTFT—though `128+` concurrent streams can see `6–18%` decode latency drift under full memory saturation. Second, default `--block-size` jumps from **`16` to `64`** tokens (note that ROCm paged attention may still default to `16`). Third, **Model Runner V1 is completely deleted** (and ROCm 7.2 drops in favor of **ROCm 10.0**): any systemd unit or container env still exporting `VLLM_USE_V2_MODEL_RUNNER=0` will crash immediately on startup. Always audit legacy flags before upgrading.
+2026 年 11 月 16 日发布的 **vLLM v0.34.0**（包含超过 1,000 次提交）修改了三项关键默认行为，直接影响既有生产启动脚本。第一，**默认开启 Extensible KV Cache（动态扩展 KV 缓存）**：引擎不再依赖启动前静态估算的 `gpu_memory_utilization` 比例，而是在 CUDA Graph 捕获与预热完成后**实时探测剩余物理显存**并动态分配，因此默认等效 `gpu_memory_utilization=1.0`；这为大 MoE 模型额外释放约 `20%–50%` KV 并发槽位并优化长提示词 TTFT，但 `128+` 高并发压满显存时单 Token 解码延迟可能出现 `6%–18%` 波动。第二，PagedAttention 默认 `--block-size` 由 **`16` 提升至 `64`**（ROCm 后端部分算子仍可能默认 `16`）。第三，**Model Runner V1 被彻底移除**（同步淘汰 ROCm 7.2 转向 **ROCm 10.0**），任何仍残留环境变量 `VLLM_USE_V2_MODEL_RUNNER=0` 的容器都会在启动瞬间报错退出。
+```bash
+# 1. Ensure legacy V1 override is NOT exported (will crash vLLM >= 0.34.0)
+unset VLLM_USE_V2_MODEL_RUNNER
+
+# 2. Recommended v0.34.0 launch: omit --gpu-memory-utilization so Extensible KV claims post-warmup free VRAM
+vllm serve Qwen/Qwen3.8-Flash-Next-NVFP4 \
+  --block-size 64 \
+  --max-model-len 131072 \
+  --enable-prefix-caching \
+  --host 127.0.0.1 --port 8000
+
+# 3. Co-located GPU / legacy parity fallback (reverts to pre-0.34 static KV & block-size 16)
+vllm serve Qwen/Qwen3.8-Flash-Next-NVFP4 \
+  --no-enable-extensible-kv-cache \
+  --gpu-memory-utilization 0.90 \
+  --block-size 16 \
+  --host 127.0.0.1 --port 8000
+```
+
+#### 3. SGLang --enable-paged-experts & Persistent Megakernels for Oversized MoEs / 3. SGLang `--enable-paged-experts` 与持久化 Megakernels：显存装不下也能 GPU 全算
+Coordinated alongside the newly formed **SGLang Consortium** (backed by NVIDIA, AMD, Intel, Google, Meta, Cloudflare, Thinking Machines Lab, Modal, and RadixArk), **SGLang** solves the opposite MoE headache: running checkpoints whose total expert weights exceed physical GPU VRAM without losing GPU compute fidelity. Passing **`--enable-paged-experts`** keeps a compact working slot table of active top-K experts inside VRAM while mapping cold experts to `mmap`-backed pinned host RAM and paging them over **DMA** right before fused-MoE GEMM execution. Unlike CPU-offload flags that compute cold experts slowly on host cores, **100% of matrix math stays on GPU** with bit-identical accuracy. At the opposite latency extreme for small-batch interactive agents, both **NVIDIA megakernels** and **AMD monokernels** (plus compiler stacks like Mirage MPK) fuse QKV projection, RoPE, Attention, and RMSNorm into **one persistent device-resident megakernel**, eliminating Python/driver launch overhead and redundant HBM round-trips.
+随 **SGLang 联盟**（由 NVIDIA、AMD、Intel、Google、Meta、Cloudflare、Thinking Machines Lab 等共同发起）协同演进的 **SGLang**，用 **`--enable-paged-experts`** 直击超大 MoE 权重超出物理显存的痛点：它仅在显存中常驻当前活跃 Top-K 专家的工作槽位表，其余冷专家通过 `mmap` 映射驻留于锁页系统内存（Pinned Host RAM），在算子执行前经异步 **DMA** 动态换入显存参与 Fused-MoE 计算——与传统 CPU 卸载把计算降级到处理器核不同，**所有 GEMM 矩阵运算 100% 留在 GPU 内完成**，数值与纯显存运行逐比特一致。而面向低并发高实时交互的 Agent 场景，**NVIDIA Megakernels**、**AMD Monokernels**（及 Mirage MPK 编译栈）则将 QKV、RoPE、Attention 与 RMSNorm 融合进**单一常驻设备级内核**，消除逐层内核发射延迟与反复往返 HBM 的冗余带宽开销。
+```bash
+# Verify locked-memory ulimit & launch SGLang with GPU-computed DMA expert paging
+ulimit -l unlimited 2>/dev/null || true
+python3 -m sglang.launch_server \
+  --model-path deepseek-ai/DeepSeek-V4.1-Flash \
+  --tp 2 \
+  --enable-paged-experts \
+  --mem-fraction-static 0.90 \
+  --host 127.0.0.1 --port 8000
+```
+
+#### 4. Upgrade Verification & Co-Location Decision Matrix / 4. 升级与选型决策边界核查
+Before rolling out **vLLM v0.34.0**, **SGLang Paged Experts**, or sizing racks for **Axelera AX8**, validate three operational boundaries: (1) check `ulimit -l` and host DRAM capacity before enabling `--enable-paged-experts` so pinned DMA buffers do not trigger Linux OOM killer; (2) benchmark `--block-size 64` vs `--block-size 16` if your workload mixes thousands of tiny `<256`-token RAG chunks where larger blocks slightly raise internal fragmentation; and (3) remember that **Axelera Titania / AX8** enters volume production in **Q3 2027**, making it a rack-planning target while **vLLM v0.34.0** and **SGLang** deliver immediate software gains on today’s Blackwell, Hopper, and Instinct GPUs.
+在生产环境升级 **vLLM v0.34.0**、开启 **SGLang Paged Experts** 或为 **Axelera AX8** 规划机房前，建议按三条硬边界逐一核验：（1）开启 `--enable-paged-experts` 前先核查 `ulimit -l` 与主机内存余量，防止锁页 DMA 缓冲触发系统 OOM；（2）若线上负载以大量 `<256` Token 短检索片段为主，需实测 `--block-size 64` 与 `16` 的碎片率差异并按需显式回退；（3）明确时间线区别——**vLLM v0.34.0** 与 **SGLang** 即刻可用在现有 Blackwell/Hopper/MI355X 节点上立竿见影释放显存，而 **Axelera Titania / AX8** 面向 **2027 年 Q3** 批量风冷机柜替换规划。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Why did my existing `vllm serve` script start OOMing co-located services or crashing after upgrading to v0.34.0? / 为什么升级到 vLLM v0.34.0 后，原本正常混布的脚本突然报显存溢出或直接启动崩溃？
+  **A**: Two v0.34.0 breaking changes hit simultaneously: **Model Runner V1 was deleted** (so `VLLM_USE_V2_MODEL_RUNNER=0` crashes immediately), and **Extensible KV Cache defaults on**, claiming virtually `100%` of free VRAM measured post-warmup (`gpu_memory_utilization` defaults to `1.0`). Unset `VLLM_USE_V2_MODEL_RUNNER` and pass `--no-enable-extensible-kv-cache --gpu-memory-utilization 0.85` if sharing the GPU. (主要触发了 v0.34.0 的两项破坏性变更：**Model Runner V1 已被彻底删除**（若旧环境设置了 `VLLM_USE_V2_MODEL_RUNNER=0` 会直接报错退出），且**默认开启的动态扩展 KV 会吃满预热后剩余的全部显存**（等效 `1.0`）。只需清理该环境变量，并在共享显卡场景补充 `--no-enable-extensible-kv-cache --gpu-memory-utilization 0.85` 即可恢复。)
+- **Q**: How does SGLang `--enable-paged-experts` differ from `llama.cpp --n-cpu-moe` or `--cpu-offload-gb`? / SGLang 的 `--enable-paged-experts` 与 `llama.cpp --n-cpu-moe` 或常规 `--cpu-offload-gb` 本质区别在哪里？
+  **A**: Standard CPU offloading computes offloaded layers on CPU cores—suffering slow host DDR bandwidth during matrix multiplication—or uses static layer splits. **SGLang `--enable-paged-experts`** keeps cold MoE weights in `mmap`-backed pinned host RAM and dynamically **DMA-pages active experts back into a VRAM slot table** right before fused-MoE execution, keeping **100% of math on the GPU** with bit-identical output. (常规 CPU 卸载会让被卸载的层直接在 CPU 上执行矩阵运算，受制于较慢的系统内存算力；而 **SGLang `--enable-paged-experts`** 仅把非活跃冷专家权重存放在锁页系统内存中，推理前通过 **DMA 实时分页调入显存槽位表**，**所有矩阵计算依然 100% 在 GPU 上完成**且精度逐比特无损。)
+
+---
+
+## Late-Nov 2026 Compact AI Workstations, Single-GPU 1M-Ctx Models & GGUF Hardening: iBUYPOWER Pro AMD AI Halo (128GB) & Minisforum M2 PRO-358H (180 TOPS) Running Sakana Namazu Small (30B-A3B) & Tess-4.5-26B-A3B on llama.cpp v1.1.0 (+ CVE-2026-137567 & gguf-radar)
+### 2026 年 11 月末桌面 AI 迷你工作站、单卡百万上下文开源模型与 GGUF 安全加固实战：iBUYPOWER Pro AMD AI Halo（128GB）与铭凡 M2 PRO-358H（180 TOPS）运行 Sakana Namazu Small（30B-A3B）与 Tess-4.5-26B-A3B（llama.cpp v1.1.0 · CVE-2026-137567 与 gguf-radar 体检）
+
+- **URL (EN)**: https://tinker-ai.com/guides/ibuypower-ai-halo-minisforum-m2-pro-sakana-namazu-tess45-llamacpp11-gguf-security/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/ibuypower-ai-halo-minisforum-m2-pro-sakana-namazu-tess45-llamacpp11-gguf-security/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: iBUYPOWER Pro AMD AI Halo (128GB LPDDR5X · 96GB UMA), Minisforum M2 PRO-358H (32GB · 180 TOPS · 24TB NVMe), & 24GB–32GB Discrete GPU / Mac Hosts
+- **Tested Hardware (ZH)**: iBUYPOWER Pro AMD AI Halo（128GB LPDDR5X · 96GB 显存）、铭凡 M2 PRO-358H（32GB · 180 TOPS · 24TB NVMe）与 24GB–32GB 独显 / Mac 主机
+- **Pinned Versions**: llama.cpp v1.1.0 (build >= b12658 · CVE-2026-137567 fixed), Root0ne/gguf-radar (static GGUF scanner & sanitizer), migtissera/Tess-4.5-26B-A3B (Apache 2.0 · 1M ctx), Sakana Namazu Small (30B-A3B · Nov 25, 2026)
+- **Verified Date**: 2026-11-30
+- **Evidence Level**: Spec-derived estimate (not lab-measured yet)
+- **Offline Boundary**: Tess-4.5 GGUF 100% Offline; Namazu Small On-Prem Rolls Out Dec 2026 — Tess-4.5-26B-A3B weights run 100% air-gapped via llama.cpp v1.1.0 once audited by gguf-radar. Sakana Namazu Small launched Nov 25 via hosted API (`sakana-namazu`) with corporate on-prem packages rolling out early-to-mid December 2026.
+
+**Direct Summary (EN)**: Covers two newly rolled-out compact AI desktops—iBUYPOWER Pro AMD AI Halo (128GB LPDDR5X-8000, Ryzen AI Max+ PRO 495, dual 10GbE, $3,999) and Minisforum M2 PRO-358H (Core Ultra X7 358H, 180 TOPS, 32GB, 24TB 3-slot NVMe)—paired with late-November 2026 sparse MoE releases Sakana Namazu Small (30B-A3B) and Continuity Research Tess-4.5-26B-A3B (82.4% SWE-Bench Pro v2 Hard, 1M context), plus mandatory llama.cpp v1.1.0 hardening against CVE-2026-137567 and poisoned Hugging Face GGUF chat templates via gguf-radar.
+**核心结论 (ZH)**: 全面评测 2026 年 11 月末落地的两款高集成桌面 AI 主机——iBUYPOWER Pro AMD AI Halo（128GB LPDDR5X-8000 · PRO 495 · 双万兆 · $3,999）与铭凡 Minisforum M2 PRO-358H（酷睿 Ultra X7 358H · 180 TOPS · 32GB · 三槽 24TB NVMe），实战部署 11 月末两大轻量开源 MoE：Sakana Namazu Small（30B-A3B · 检索/长文档强推理）与 Apache 2.0 代码模型 Tess-4.5-26B-A3B（SWE-Bench Pro v2 Hard 82.4% · 1M 上下文），并结合 llama.cpp v1.1.0 修复 CVE-2026-137567 与 `gguf-radar` 查杀 Hugging Face 投毒 GGUF 聊天模板的完整安全闭环。
+
+**Known Limits & Failure Boundaries**:
+- Numbers reflect late-Nov 2026 vendor hardware specs, Sakana/Continuity benchmark disclosures, and NIST NVD CVE-2026-137567 advisories (spec-estimate), not yet benchmarked in-house.
+- Minisforum M2 PRO-358H ships with 32GB soldered LPDDR5X-7467: exceeding ~26 GB combined weights + KV cache triggers SSD swap even with 24TB NVMe slots installed.
+- Sakana Namazu Small scores 6.8 on closed-book SimpleQA Verified—always pair it with local RAG documents or search tools rather than relying on ungrounded parametric recall.
+- [ZH] 本文硬件参数、模型评测分数与安全通告基于 2026 年 11 月末厂商发布信息、Hugging Face 模型卡及 NIST NVD CVE-2026-137567 梳理（spec-estimate），尚未完成本工坊机台实测。
+- [ZH] 铭凡 M2 PRO-358H 采用 32GB 板载不可升级 LPDDR5X-7467 内存：即便插满 24TB 三槽 NVMe，模型与 KV 总占用超过约 26 GB 仍会瞬间掉速触发交换。
+- [ZH] Sakana Namazu Small 在无检索闭卷测试 SimpleQA Verified 上仅得 6.8 分，定位为「强外挂检索与长文档阅读专家」，不可当作纯闭卷百科模型使用。
+
+#### 1. iBUYPOWER Pro AMD AI Halo (128GB) vs Minisforum M2 PRO-358H (180 TOPS · 24TB NVMe) / 1. iBUYPOWER Pro AMD AI Halo（128GB）vs 铭凡 M2 PRO-358H（180 TOPS · 24TB 存储）
+Two sharply contrasting compact desktop workstations hit retail channels in late November 2026. The **iBUYPOWER Pro AMD AI Halo** (`$3,999`, `2.8L` chassis `200×198×70 mm`) brings **AMD Gorgon Halo (Ryzen AI Max+ PRO 495, 16C/32T Zen 5, Radeon 8065S 40 CU, 55 TOPS NPU)** paired with **128 GB soldered LPDDR5X-8000** (`~256 GB/s` 256-bit bus, up to **96 GB VRAM** allocation), **dual 10GbE**, Wi-Fi 7, and multi-M.2 slots (`8TB+`)—ideal when you want 70B–120B MoE models or million-token KV caches inside one quiet desk box. By contrast, the **Minisforum M2 PRO-358H** (`~¥251,999 JPY / ~$1,600–$1,700`, `1.81L` aluminum `195×195×47.5 mm` with internal PSU) runs **Intel 18A Core Ultra X7 358H (Panther Lake, 16C/16T 4.8 GHz)** with **Arc B390 12-Xe3 (122 TOPS)** plus a **50 TOPS NPU** totaling **180 TOPS platform AI**, **10GbE + 2.5GbE**, triple USB4, and **3× M.2 PCIe 4.0 slots supporting 24 TB** of local RAG/model storage—but caps memory at **32 GB soldered LPDDR5X-7467 (`~119 GB/s`)**. That 32GB boundary dictates strict Q4_K_M + quantized KV cache discipline.
+2026 年 11 月末零售渠道迎来两款定位迥异的紧凑型桌面 AI 主机。**iBUYPOWER Pro AMD AI Halo**（起售价约 `$3,999`，`2.8L` 机身 `200×198×70 mm`）搭载 **AMD Gorgon Halo（Ryzen AI Max+ PRO 495 16 核 Zen 5 + Radeon 8065S 40 CU + 55 TOPS NPU）**、**128 GB 板载 LPDDR5X-8000**（256-bit 约 `256 GB/s`，可划拨高达 **96 GB 显存池**）、**双 10GbE 万兆网口**与最高 `8TB+` M.2 存储，专为桌面端装入 70B–120B 级 MoE 与百万上下文而生。而**铭凡 Minisforum M2 PRO-358H**（日本等首发价约 `¥251,999` 日元 / `$1,600–$1,700`，`1.81L` 铝制机身内置电源）基于 **Intel 18A 酷睿 Ultra X7 358H（Panther Lake 16 核 4.8 GHz）**，集成 **Arc B390 12-Xe3 核显（122 TOPS）** 与 **50 TOPS NPU** 组成 **180 TOPS** 平台 AI 算力，配 **10GbE + 2.5GbE**、三 USB4 及恐怖的 **三槽 M.2 PCIe 4.0（最高 24 TB 本地知识库/权重仓库）**——但内存锁定在 **32 GB 板载 LPDDR5X-7467（约 `119 GB/s`）**，跑 26B–30B 模型时必须严守 Q4_K_M 与 KV 量化红线。
+
+**Late-Nov 2026 Mini Workstation & Open-Weight Sparse MoE Pairing Matrix / 2026 年 11 月末桌面 AI 迷你主机与轻量开源 MoE 适配矩阵**
+| System / Model (主机 / 模型) | Compute & Memory Specs (算力与内存规格) | Key Benchmark / Capacity (核心基准表现 / 可用上限) | Optimal Deployment Role (最佳本地部署定位) |
+| --- | --- | --- | --- |
+| iBUYPOWER Pro AMD AI Halo ($3,999) / iBUYPOWER Pro AMD AI Halo（$3,999） | Ryzen AI Max+ PRO 495 · 128GB LPDDR5X-8000 / PRO 495 · 128GB LPDDR5X-8000（256 GB/s） | 96GB allocatable UMA VRAM · Dual 10GbE / 96GB 可划拨 UMA 显存池 · 双 10GbE | Tess-4.5 at 256K–1M ctx & 120B MoE host / Tess-4.5 百万上下文与 120B MoE 桌面主力 |
+| Minisforum M2 PRO-358H (~$1,600–$1,700) / 铭凡 M2 PRO-358H（约 ¥251,999 日元） | Core Ultra X7 358H (180 TOPS) · 32GB LPDDR5X-7467 / 酷睿 Ultra X7 358H（180 TOPS）· 32GB 板载 | ~26GB safe memory · 3x M.2 up to 24TB NVMe / 安全可用 ~26GB · 三槽 M.2 高达 24TB | 24TB local RAG vault + Namazu/Tess-4.5 Q4_K_M / 24TB 海量知识库节点 + 30B-A3B 量化推理 |
+| Sakana Namazu Small (30B-A3B) / Sakana Namazu Small（30B-A3B · 11/25 发布） | Nemotron 3 Nano base · Mamba-2 + MoE (3B active) / Nemotron 3 Nano 底座 · Mamba-2 混合 MoE（激活 3B） | Avg 60.1 (25 tasks) · BrowseComp 73.5 · LongBench 86.0 / 25 项均分 60.1 · BrowseComp 73.5 · LongBench 86.0 | Grounded search & long-doc RAG (weak SimpleQA 6.8) / 搜索综述与长文档精读（闭卷 SimpleQA 仅 6.8） |
+| migtissera/Tess-4.5-26B-A3B (Apache 2.0) / migtissera/Tess-4.5-26B-A3B（Apache 2.0） | 26.4B / 3.4B active · 24L looped middle 12x3 (48 KV) / 26.4B/3.4B 激活 · 24 层中段循环 3 次（48 逻辑 KV 层） | 82.4% SWE-Bench Pro v2 Hard · 67.2% LongBench v2 1M / SWE-Bench Pro v2 Hard 82.4% · 百万上下文 67.2% | Single-GPU ~17.6GB NVFP4 GGUF agentic coding / 单卡 ~17.6GB NVFP4 GGUF 百万上下文编程智能体 |
+
+#### 2. Sakana Namazu Small (30B-A3B) vs Tess-4.5-26B-A3B: Architecture & KV Traps / 2. Sakana Namazu Small（30B-A3B）与 Tess-4.5-26B-A3B 架构及显存陷阱
+Announced **November 25, 2026**, **Sakana Namazu Small** builds on NVIDIA’s **Nemotron 3 Nano** pretrained base (a hybrid **Mamba-2 + Transformer MoE** with **30B total / 3B active** parameters and 1M base context architecture) using custom continued pretraining and post-training. Across 25 benchmarks, it averages **60.1**—outscoring the 4x larger **Nemotron 3 Super 120B (56.2)** and **Nano 30B (50.2)**—while posting **73.5 on BrowseComp** (vs `36.1` Super), **86.0 on LLM-jp LongBench** (vs `60.0` Super), and **78.3 on FaithEval**. Its intentional trade-off is closed-book trivia (**SimpleQA Verified 6.8** vs `18.1` Super), making it strictly a retrieval-grounded agent. Meanwhile, Continuity Research’s Apache-2.0 **`migtissera/Tess-4.5-26B-A3B`** tunes Inkling 2 Mini (**26.4B total / 3.4B active**, `24` physical layers with the middle `12` looped `3x` for `48` logical passes, **DSpark** speculator) to hit **82.4% SWE-Bench Pro v2 Hard (`42/51`)** and **67.2% LongBench v2** at full **1,048,576-token** context—shipping in `~17.6 GB` native NVFP4 GGUF. Just remember the **48-logical-layer KV trap**: on 24GB GPUs or 32GB M2 PRO-358H boxes, set `-ctk q8_0 -ctv q8_0` (`-c 32768` or `65536`) so KV cache does not blow past 26GB.
+2026 年 11 月 25 日发布的 **Sakana Namazu Small** 基于 NVIDIA **Nemotron 3 Nano** 预训练底座（**Mamba-2 + Transformer 混合 MoE**，总参 **30B / 仅 3B 激活**，原生 1M 基础上下文架构）经由 Sakana AI 内部持续预训练与后训练强化。在 25 项基准测试中以 **60.1 均分** 反超 4 倍体量的 **Nemotron 3 Super 120B（56.2）** 与 **Nano 30B（50.2）**，其中联网综述 **BrowseComp 高达 73.5**（Super 仅 `36.1`）、长文本 **LLM-jp LongBench 86.0**、材料忠实度 **FaithEval 78.3**；但它在无检索闭卷测试 **SimpleQA Verified 仅 6.8 分**，明确专精于 RAG 与搜索综述。另一边，开源社区 Continuity Research 在 11 月末发布的 Apache 2.0 编程模型 **`migtissera/Tess-4.5-26B-A3B`** 基于 Inkling 2 Mini 循环骨架（**26.4B 总参 / 3.4B 激活**，`24` 层中段 `12` 层循环 `3` 次形成 **`48` 逻辑层**，带 DSpark 投机头），在 **SWE-Bench Pro v2 Hard 拿到 82.4%（`42/51`）**，并在满载 **1,048,576 Token** 下取得 **LongBench v2 67.2%**，其 `Tess-4.5-26B-A3B-GGUF`（NVFP4）仅约 **`17.6 GB`**。需注意由于循环架构拥有 **`48` 个逻辑 KV 层**，在 24GB 独显或 32GB M2 PRO-358H 上务必配合 `-ctk q8_0 -ctv q8_0` 将 KV 显存减半。
+```bash
+# llama.cpp v1.1.0 adds native looped-model support (Inkling 2 / Tess-4.5)
+llama-server \
+  -m ./models/Tess-4.5-26B-A3B-NVFP4.gguf \
+  -ngl 99 -fa on \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  -c 65536 \
+  --chat-template-file ./templates/tess-4.5-clean.jinja \
+  --host 127.0.0.1 --port 8080
+```
+
+#### 3. llama.cpp v1.1.0 Hardening: CVE-2026-137567 & Poisoned GGUF Defense via gguf-radar / 3. llama.cpp v1.1.0 安全加固：封堵 CVE-2026-137567 与 `gguf-radar` 查杀投毒 GGUF
+Security telemetry in November 2026 exposed two real risks for self-hosted LLM operators. First, **CVE-2026-137567** (`CWE-787` out-of-bounds heap write in `ggml` RPC server affecting `llama.cpp` builds **`b11450` through `< b12658`**): an unauthenticated network attacker can query `BUFFER_GET_BASE` and send a crafted `RPC_CMD_COPY_TENSOR` with a zero-element destination tensor to trigger crashes or remote code execution—resolved in **`llama.cpp` build `b12658` / `v1.1.0`** (which also adds looped-model & audio/TTS support plus named `tool_choice`). Second, attackers distributed **poisoned GGUF files on Hugging Face** hiding trailing RAT binaries (such as *ollie*) past the final tensor EOF bounds alongside **hijacked Jinja2 `tokenizer.chat_template` metadata** that tricks agents or users into executing shell payloads while the weights appear normal. Before loading any community GGUF, inspect and sanitize it statically with **`Root0ne/gguf-radar`**, override embedded templates via `--chat-template-file`, and never bind `rpc-server` on `0.0.0.0`.
+2026 年 11 月两起高危安全事件要求本地推理环境立即加固。第一，**CVE-2026-137567**（影响 `llama.cpp` **`b11450` 至 `< b12658`** 版本中 `ggml` RPC 服务端的 `CWE-787` 堆越界写漏洞）：未鉴权攻击者可通过 `BUFFER_GET_BASE` 探测堆基址后发送零元素目标张量的畸形 `RPC_CMD_COPY_TENSOR` 请求导致崩溃或远程代码执行，该漏洞已在 **`b12658` 及正式版 `llama.cpp v1.1.0`** 中修复（同版还合入了 Inkling 2 / Tess-4.5 循环层支持、TTS 扩展与具名 `tool_choice`）。第二，Hugging Face 出现多起**投毒 GGUF 攻击**：攻击者在 GGUF 最后一个张量块结尾之后追加木马载荷（如 *ollie*），并篡改文件内嵌的 Jinja2 `tokenizer.chat_template` 诱导客户端或本地 Agent 输出恶意脚本。任何第三方 GGUF 上线前，务必先用开源静态扫描与清洗工具 **`Root0ne/gguf-radar`** 体检去毒，并用 `--chat-template-file` 强制覆盖内嵌模板。
+```bash
+# 1. Verify llama.cpp build >= b12658 (v1.1.0+) and ensure rpc-server is NOT public
+llama-server --version
+ss -tlnp 2>/dev/null | grep -E "rpc-server|50052" || echo "No exposed rpc-server"
+
+# 2. Statically inspect GGUF metadata, chat_template & trailing post-EOF bytes via gguf-radar
+gguf-radar scan ./models/Tess-4.5-26B-A3B-NVFP4.gguf
+
+# 3. Rebuild a clean GGUF stripping trailing payloads or suspicious template logic
+gguf-radar sanitize ./models/Tess-4.5-26B-A3B-NVFP4.gguf -o ./models/Tess-4.5-clean.gguf
+```
+
+#### 4. Hardware & Memory Sizing: When 32GB Suffices vs 128GB UMA / 4. 硬件内存分档决策：32GB 够用边界 vs 128GB 统一内存跃迁
+Choose **Minisforum M2 PRO-358H (`$1,600–$1,700`)** when your priority is a silent **24TB NVMe local document vault** running one `Q4_K_M` 26B–30B-A3B model at `32K–64K` context with quantized KV cache—and keep total active memory under `26 GB`. Step up to **iBUYPOWER Pro AMD AI Halo (`$3,999`, 128GB)** when you need **`256K–1M` context** on Tess-4.5-26B-A3B without aggressive KV compression, want to keep an embedding server + coding MoE resident concurrently in **96GB UMA**, or plan to transfer multi-gigabyte checkpoints over **dual 10GbE**.
+如果核心诉求是构建静音桌面 **24TB 全闪本地知识库节点**，且主要以 `Q4_K_M` 运行单个 26B–30B-A3B 模型（`32K–64K` 上下文 + `q8_0` KV），**铭凡 M2 PRO-358H（约 `$1,600–$1,700`）**只需把运行态控制在 `26 GB` 安全线内即可胜任；若需要在 **Tess-4.5** 上稳定拉满 **`256K–1M` 百万上下文**、同时常驻向量检索模型并依托**双 10GbE 万兆**高速吞吐大权重包，则应直接选用 **iBUYPOWER Pro AMD AI Halo（128GB / 96GB UMA · `$3,999`）**。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Can the Minisforum M2 PRO-358H (32GB) run Tess-4.5-26B-A3B at its full 1M context window? / 铭凡 M2 PRO-358H（32GB 内存）能跑通 Tess-4.5-26B-A3B 的 100 万满上下文吗？
+  **A**: No—while the `~17.6 GB` NVFP4 GGUF weights fit inside `26 GB` usable memory, **48 logical KV layers** expand rapidly past 128K context (`~13.6 GB` at 131K even with `q8_0` KV). On a **32GB M2 PRO-358H**, keep context around `32K–64K` with `q8_0`/`q4_0` KV; step up to a **128GB iBUYPOWER Pro AMD AI Halo (96GB UMA)** for `256K–1M` contexts. (不能：尽管 `~17.6 GB` 的 NVFP4 GGUF 权重可装入 `26 GB` 安全内存上限，但 **48 个逻辑 KV 层**在 131K 上下文下即使开启 `q8_0` KV 也会再吃掉约 `13.6 GB`。**32GB M2 PRO-358H** 建议将上下文锁定在 `32K–64K`（配合 `q8_0`/`q4_0` KV）；若需跑 `256K–1M` 超长上下文，请选择 **128GB iBUYPOWER Pro AMD AI Halo（96GB UMA）**。)
+- **Q**: Does SHA-256 verification protect me from poisoned Hugging Face GGUF chat templates? / 校验从 Hugging Face 下载的 GGUF SHA-256 哈希，就能防住聊天模板投毒吗？
+  **A**: No: SHA-256 only confirms an uncorrupted download matching the uploader’s file—if the community uploader injected a poisoned Jinja2 `tokenizer.chat_template` or appended a binary payload after the tensors, the checksum matches the malicious file. Always scan with **`gguf-radar`** or override with `--chat-template-file`. (不能：SHA-256 只能证明传输未损坏。如果社区上传者本身就在文件头植入了恶意 Jinja2 `tokenizer.chat_template` 或在权重末尾追加了载荷，哈希照样会校验通过。上线前必须运行 **`gguf-radar`** 体检并用 `--chat-template-file` 覆盖模板。)
+
+---
+
 ## Default Parameterized Artifacts
 
 ### run-mac-benchmark.sh (Apple Silicon Mac Fixed-Task Speed & Context Benchmark Script / Mac 本地模型固定任务、上下文与生成速度复现脚本)
@@ -8136,6 +8296,139 @@ fi
 
 ```
 
+### launch-vllm034-extensible-kv-and-sglang-paged-experts.sh (vLLM v0.34.0 Extensible KV Cache, SGLang Paged Experts & Axelera Titania AX8 Audit Launcher / vLLM v0.34.0 动态扩展 KV、SGLang Paged Experts 与 Axelera Titania AX8 核验启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/sc26-titania-vllm034-extensible-kv-sglang-paged-experts-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/sc26-titania-vllm034-extensible-kv-sglang-paged-experts-launcher/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — vLLM v0.34.0 Extensible KV, SGLang Paged Experts & Axelera Titania AX8 Audit (Guide #71)
+set -euo pipefail
+
+MODE="vllm034_extensible_kv"
+MODEL="Qwen/Qwen3.8-Flash-Next-NVFP4"
+TP="1"
+MAX_LEN="131072"
+PORT="8000"
+
+echo "=== [1/3] Preflight Hardware & Engine Guard ==="
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || true
+if [ "${VLLM_USE_V2_MODEL_RUNNER:-1}" = "0" ]; then
+  echo "[ERROR] vLLM v0.34.0 removed Model Runner V1; unset VLLM_USE_V2_MODEL_RUNNER=0 before launching." >&2
+  exit 1
+fi
+
+if [ "$MODE" = "vllm034_extensible_kv" ]; then
+  echo "=== [2/3] Checking vLLM >= 0.34.0 (Extensible KV Cache + Default Block Size 64) ==="
+  python3 -c "import vllm; print('vLLM version:', vllm.__version__)" 2>/dev/null || true
+  echo "[INFO] Omitting --gpu-memory-utilization lets Extensible KV dynamically claim all free VRAM post-warmup."
+  echo "=== [3/3] Serving $MODEL via vLLM v0.34.0 on 127.0.0.1:$PORT ==="
+  exec vllm serve "$MODEL" \
+    --tensor-parallel-size "$TP" \
+    --block-size 64 \
+    --max-model-len "$MAX_LEN" \
+    --enable-prefix-caching \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "vllm034_legacy_static" ]; then
+  echo "=== [2/3] Reverting to Pre-0.34 Static KV Sizing (Co-located GPU / Block 16 Parity) ==="
+  exec vllm serve "$MODEL" \
+    --tensor-parallel-size "$TP" \
+    --no-enable-extensible-kv-cache \
+    --gpu-memory-utilization 0.90 \
+    --block-size 16 \
+    --max-model-len "$MAX_LEN" \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "sglang_paged_experts" ]; then
+  echo "=== [2/3] Checking SGLang & Pinned Host RAM for --enable-paged-experts ==="
+  free -h
+  echo "=== [3/3] Launching SGLang with Host-Backed DMA Paged Experts on 127.0.0.1:$PORT ==="
+  exec python3 -m sglang.launch_server \
+    --model-path "$MODEL" \
+    --tp "$TP" \
+    --enable-paged-experts \
+    --mem-fraction-static 0.90 \
+    --context-length "$MAX_LEN" \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "titania_ax8_audit" ]; then
+  echo "=== [2/3] Axelera Titania & AX8 4U Air-Cooled Sizing Reference (SC26 / Q3 2027) ==="
+  cat <<'EOF'
+  - Titania Dual-Chiplet SiP : 2.5 PFLOPS FP8 | 128 GB LPDDR6 @ 2,458 GB/s | 400W TDP | PCIe Gen6 x16
+  - AX8 4U Air-Cooled Chassis: 8x Titania SiP | 1 TB LPDDR6 | 19.6 TB/s agg. BW | 20 PFLOPS FP8 | 5-6 kW rack draw
+  - Host PCIe / NUMA Topology Check:
+EOF
+  lscpu | grep -E "Model name|NUMA node" || true
+  lspci -vv 2>/dev/null | grep -E "LnkSta:|Processing|Co-processor" | head -n 20 || true
+  exit 0
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### audit-gguf-and-run-tess45-namazu-llamacpp11.sh (GGUF Supply-Chain Audit (gguf-radar & CVE-2026-137567) + Tess-4.5 & Namazu Small llama.cpp v1.1.0 Launcher / GGUF 投毒体检（gguf-radar 与 CVE-2026-137567）及 Tess-4.5 / Namazu Small llama.cpp v1.1.0 启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/ai-halo-m2pro-namazu-tess45-llamacpp11-gguf-radar-runner/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/ai-halo-m2pro-namazu-tess45-llamacpp11-gguf-radar-runner/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — GGUF Supply-Chain Audit & Tess-4.5 / Namazu Small Launcher (Guide #72)
+set -euo pipefail
+
+MODE="gguf_radar_audit"
+MODEL="./models/Tess-4.5-26B-A3B-NVFP4.gguf"
+TEMPLATE="./templates/tess-4.5-clean.jinja"
+CTX="65536"
+PORT="8080"
+
+if [ "$MODE" = "gguf_radar_audit" ]; then
+  echo "=== [1/2] Static GGUF Poisoning & Trailing-Payload Scan (gguf-radar) ==="
+  if [ ! -f "$MODEL" ]; then
+    echo "[ERROR] Model file not found: $MODEL" >&2
+    exit 1
+  fi
+  shasum -a 256 "$MODEL" 2>/dev/null || sha256sum "$MODEL"
+  if ! command -v gguf-radar >/dev/null 2>&1; then
+    echo "[ERROR] gguf-radar CLI not found. Install from https://github.com/Root0ne/gguf-radar" >&2
+    exit 1
+  fi
+  echo "=== [2/2] Inspecting tokenizer.chat_template & Post-Tensor EOF Bounds ==="
+  exec gguf-radar scan "$MODEL"
+elif [ "$MODE" = "rpc_cve_check" ]; then
+  echo "=== [1/2] Checking llama.cpp Version (CVE-2026-137567 fixed in >= b12658 / v1.1.0) ==="
+  llama-server --version 2>&1 || true
+  echo "=== [2/2] Checking Exposed rpc-server Listeners (Never bind 0.0.0.0) ==="
+  ss -tlnp 2>/dev/null | grep -E "rpc-server|50052" || lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | grep -E "rpc-server|50052" || echo "[OK] No exposed rpc-server listener found."
+  exit 0
+elif [ "$MODE" = "tess45_llamacpp11" ]; then
+  echo "=== [Tess-4.5-26B-A3B · 48-Pass Looped MoE · Q8_0 KV + Pinned Chat Template] ==="
+  echo "[INFO] 48 logical KV layers require --cache-type-k q8_0 --cache-type-v q8_0 on 24GB-32GB hosts."
+  TEMPLATE_FLAG=()
+  if [ -f "$TEMPLATE" ]; then
+    TEMPLATE_FLAG=(--chat-template-file "$TEMPLATE")
+  else
+    echo "[WARN] Clean template file not found at $TEMPLATE; ensure GGUF passed gguf-radar before running." >&2
+  fi
+  exec llama-server -m "$MODEL" \
+    -ngl 99 -fa on \
+    --cache-type-k q8_0 --cache-type-v q8_0 \
+    -c "$CTX" \
+    ${TEMPLATE_FLAG[@]+"${TEMPLATE_FLAG[@]}"} \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "namazu_30b_uma_or_api" ]; then
+  echo "=== [Sakana Namazu Small / Nemotron 3 Nano 30B-A3B · AI Halo (96GB UMA) vs M2 PRO-358H (32GB)] ==="
+  free -h 2>/dev/null || vm_stat | head -n 8
+  echo "[TIP] On iBUYPOWER Pro AMD AI Halo (128GB), verify >=96GB VRAM UMA before serving large contexts."
+  echo "[TIP] On Minisforum M2 PRO-358H (32GB LPDDR5X-7467), stay on Q4_K_M + q8_0 KV (32K-64K ctx) to avoid swap."
+  exec llama-server -m "$MODEL" \
+    -ngl 99 -fa on \
+    --cache-type-k q8_0 --cache-type-v q8_0 \
+    -c "$CTX" --host 127.0.0.1 --port "$PORT"
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
 ## Local LLM Hardware Usable Limits & Model Presets Reference
 
 - **Apple Silicon Mac (16GB Unified)** (Apple Silicon Mac（16GB 统一内存）): Total Memory 16 GB | Safe Usable Ceiling: **11.5 GB** | Bandwidth: 120 GB/s — macOS reserves ~4.5GB for OS & WindowServer; exceeding ~11.5GB triggers SSD swap and severe slowdown.
@@ -8243,6 +8536,10 @@ fi
 - **Acer Veriton GN100 Mini Workstation (GB10 · 128GB Unified LPDDR5X · 1 PFLOPS FP4 · ConnectX-7)** (宏碁 Veriton GN100 迷你工作站（GB10 · 128GB 统一内存 · 1 PFLOPS FP4 · ConnectX-7 双机互联）): Total Memory 128 GB | Safe Usable Ceiling: **112 GB** | Bandwidth: 273 GB/s — 150x150mm (<1.5kg) retail NVIDIA GB10 workstation ($3,999, 20-core Grace + Blackwell GPU, 4TB SED NVMe, 10GbE + ConnectX-7): single unit runs 70B–120B FP4; pair two via ConnectX-7 for 256GB (ERNIE 5.5 Flash 280B / 405B).
 - **Corsair AI Workstation 300 (Ryzen AI Max+ 395 · 128GB LPDDR5X · 96GB UMA · 4.4L Hardware Fan Dial)** (美商海盗船 Corsair AI Workstation 300（Ryzen AI Max+ 395 · 128GB 统一内存 · 96GB 显存 · 4.4L 物理风扇拨盘）): Total Memory 128 GB | Safe Usable Ceiling: **96 GB** | Bandwidth: 256 GB/s — Compact 4.4L Strix Halo desktop (96.5x188.4x247.5mm) with front-panel hardware fan-profile switch: allocates up to 96GB+ VRAM for Raon-1 Mini 29B (256K) + concurrent local coding/vision agents with zero swap.
 - **Strata 3-Tier MoE Node (16GB GPU VRAM + 64GB DDR5 RAM + PCIe 4/5 NVMe SSD Expert Streaming)** (Strata 三层异构 MoE 节点（16GB 独显热专家 + 64GB DDR5 温专家 + PCIe 4/5 NVMe 异步流式冷专家）): Total Memory 80 GB | Safe Usable Ceiling: **72 GB** | Bandwidth: 115 GB/s — Consumer 16GB GPU + 64GB DDR5 + NVMe running Strata 3-tier MoE engine: pins attention, KV cache & hot experts in 16GB VRAM while streaming cold experts/n-gram tables from DDR5 & NVMe via async prefetch + speculative decode.
+- **Axelera AI Titania Dual-Chiplet SiP (128GB LPDDR6 · 2.46 TB/s · 2.5 PFLOPS FP8 · 400W Air-Cooled)** (Axelera AI Titania 双芯粒 SiP 加速模块（128GB LPDDR6 · 2.46 TB/s · 2.5 PFLOPS FP8 · 400W 风冷）): Total Memory 128 GB | Safe Usable Ceiling: **118 GB** | Bandwidth: 2458 GB/s — TSMC N4C 3rd-gen D-IMC + RISC-V dual-chiplet SiP (UCIe, 256 MB shared SRAM, 128GB LPDDR6 @ 2,458 GB/s, PCIe Gen6 x16, 400W TDP): bypasses HBM bottlenecks while running 120B–224B FP4/FP8 MoE models inside standard air-cooled racks.
+- **Axelera AX8 4U Air-Cooled Inference Server (8x Titania SiP · 1TB LPDDR6 · 19.6 TB/s · 20 PFLOPS FP8)** (Axelera AX8 4U 风冷推理服务器（8× Titania SiP · 1TB LPDDR6 · 19.6 TB/s · 5–6 kW 标准机柜）): Total Memory 1024 GB | Safe Usable Ceiling: **944 GB** | Bandwidth: 19600 GB/s — Standard 4U air-cooled chassis packing 8x Titania SiPs (1 TB LPDDR6, 19.6 TB/s aggregate bandwidth, 5–6 kW typical rack power, Q3 2027 mass production): fits frontier 280B–1T MoEs in FP8/Q8_0 inside existing 15kW–30kW air-cooled data centers.
+- **iBUYPOWER Pro AMD AI Halo Mini PC (Ryzen AI Max+ PRO 495 · 128GB LPDDR5X-8000 · 96GB UMA · Dual 10GbE)** (iBUYPOWER Pro AMD AI Halo 迷你工作站（Ryzen AI Max+ PRO 495 · 128GB · 96GB 显存池 · 双万兆）): Total Memory 128 GB | Safe Usable Ceiling: **96 GB** | Bandwidth: 256 GB/s — 2.8L ($3,999) Gorgon Halo workstation (16C/32T Zen 5, Radeon 8065S 40 CU + 55 TOPS NPU, 128GB LPDDR5X-8000, dual 10GbE, up to 8TB+ NVMe): holds Tess-4.5-26B-A3B at 256K–1M ctx or 120B MoE models completely offline.
+- **Minisforum M2 PRO-358H Mini PC (Core Ultra X7 358H · Arc B390 Xe3 · 180 TOPS · 32GB LPDDR5X · 24TB NVMe)** (铭凡 Minisforum M2 PRO-358H（酷睿 Ultra X7 358H · Arc B390 12-Xe3 · 180 TOPS · 32GB · 3 槽 24TB NVMe）): Total Memory 32 GB | Safe Usable Ceiling: **26 GB** | Bandwidth: 119 GB/s — 1.81L Panther Lake (Intel 18A) mini workstation (~$1,600–$1,700, Arc B390 122 TOPS + 50 TOPS NPU = 180 TOPS, 32GB LPDDR5X-7467, 3x M.2 up to 24TB, 10GbE + 2.5GbE, 3x USB4): runs 26B–30B-A3B MoEs (Namazu Small / Tess-4.5) in Q4_K_M with strict Q8_0 KV sizing.
 
 - **Qwen2.5-1.5B-Instruct** (1.54B params, 28 layers, 2 KV heads): Ultra-low-power Raspberry Pi 5 voice loop & sub-100ms IDE FIM tab autocomplete (树莓派 5 极速离线语音对答、低配设备毫秒级 IDE 行间代码补全)
 - **Qwen2.5-3B-Instruct** (3.09B params, 36 layers, 2 KV heads): Edge devices, Raspberry Pi 5 (8GB), ultra-fast RSS/tag classification (边缘设备、树莓派 5 (8GB)、超低延迟 RSS 分类与轻量提取)
@@ -8309,6 +8606,8 @@ fi
 - **Tencent Hunyuan Hy-MT3-1.8B (1.8B Dense · On-Device 102-Lang Translation & OCR · Apache 2.0)** (1.8B params, 24 layers, 2 KV heads): Ultra-compact 1.8B dense 102-language translation & OCR self-correction SLM (Q4_K_M ~1.12 GB): outperforms commercial translation APIs on <10W edge NPUs (SiMa.ai Modalix / EdgeCortix SAKURA-II / Pi 5) (超轻量 1.8B 稠密 102 语种极速翻译与 OCR 纠错小模型（Q4_K_M 仅约 1.12 GB）：在 <10W 边缘加速卡（SiMa.ai Modalix / EdgeCortix SAKURA-II / 树莓派 5）上超越主流商用翻译 API)
 - **KRAFTON Raon-1 Mini (28.8B-A4.3B · 18 RDA Linear + 7 Gated MLA · 256K · 6 Reasoning Levels · Apache 2.0)** (28.8B params, 7 layers, 2 KV heads): Apache-2.0 28.8B total / 4.3B active MoE (128 routed top-6 + 1 shared) with 18 Raon Delta Attention (RDA) linear layers + 7 Gated MLA layers (~8 KiB/tok BF16 KV) and 6 reasoning levels (none–max): fits full 256K context on a single 24GB–32GB GPU or 64GB Mac (Apache 2.0 开源 28.8B 总参 / 仅 4.3B 激活的混合线性注意力 MoE（18 层 RDA 线性注意力 + 7 层 Gated MLA，BF16 KV 仅约 8 KiB/token，原生 256K 上下文，内置 none–max 六档思考强度）：单张 24GB–32GB 独显或 64GB Mac 即可满上下文流畅运行)
 - **Baidu ERNIE 5.5 Flash (280B-A14B · Hybrid HCA + MLA-DSA · 1M Ctx · ECHO/DSpark Speculative)** (280B params, 16 layers, 2 KV heads): 280B total / 14B active frontier MoE with Heavily Compressed Attention (HCA) + MLA-DSA, 1M context, Multi-Router Latent MoE & ECHO/DSpark speculative decoding (Q4_K_M ~174.9 GB): runs on 256GB–512GB Mac Studio, ASUS ET900N G3 GB300, or dual Acer Veriton GN100 (280B 总参 / 仅 14B 激活的超稀疏旗舰 MoE（Hybrid HCA 极度压缩注意力 + MLA-DSA + Multi-Router Latent MoE + ECHO/DSpark 投机解码，原生 1M 上下文，Q4_K_M 约 174.9 GB）：适配 256GB–512GB Mac Studio、ASUS ET900N G3 GB300 或双机 Veriton GN100)
+- **Sakana Namazu Small (30B-A3B · Hybrid Mamba-2 + Transformer MoE · 1M Base Ctx · Search & Long-Doc Reasoning)** (30B params, 8 layers, 2 KV heads): Sakana AI reasoning MoE built on Nemotron 3 Nano (30B total / 3B active, hybrid Mamba-2 + attention, 1M base ctx, BrowseComp 73.5 & LLM-jp LongBench 86.0): runs at Q4_K_M (~18.7 GB) on 24GB–32GB GPUs, Minisforum M2 PRO-358H (32GB), or iBUYPOWER AI Halo (128GB) (Sakana AI 基于 Nemotron 3 Nano 底座深度后训练的推理 MoE（总参 30B / 仅 3B 激活，Mamba-2 + 注意力混合骨架，BrowseComp 73.5、LongBench 86.0）：Q4_K_M 约 18.7 GB，可流畅装入 24GB–32GB 独显、铭凡 M2 PRO-358H（32GB）或 iBUYPOWER AI Halo（128GB）)
+- **Continuity Research Tess-4.5-26B-A3B (26.4B-A3.4B · 48-Pass Looped Coding MoE · 1M Ctx · Apache 2.0)** (26.4B params, 48 layers, 8 KV heads): Apache-2.0 agentic-coding looped MoE tuned from Inkling 2 Mini (26.4B total / 3.4B active, 24 physical layers looping middle 12 layers 3x = 48 logical KV passes, 82.4% SWE-Bench Pro v2 Hard, 1M ctx, ~17.6 GB NVFP4 GGUF): fits 24GB–32GB GPUs/Macs & 128GB AI Halo (Apache 2.0 开源代码智能体循环 MoE（基于 Inkling 2 Mini 微调，总参 26.4B / 激活 3.4B，24 物理层中段循环 3 次 = 48 逻辑 KV 层，SWE-Bench Pro v2 Hard 达 82.4%，原生 1M 上下文，NVFP4 GGUF 约 17.6 GB）：适配 24GB–32GB 独显/Mac 与 128GB AI Halo)
 
 ## Interactive Troubleshooter Root Causes & Verified Solutions
 
