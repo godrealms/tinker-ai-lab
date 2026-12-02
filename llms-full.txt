@@ -1,6 +1,6 @@
 # Tinker AI Lab — Full Reproducible Knowledge Base (llms-full.txt)
 
-> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 72 reproducible guides, hardware manifests, known limits, verification checklists, 67 model & 109 hardware VRAM reference specs, 13 diagnostic decision trees, and 72 default configuration artifacts in English and Simplified Chinese.
+> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 76 reproducible guides, hardware manifests, known limits, verification checklists, 70 model & 117 hardware VRAM reference specs, 13 diagnostic decision trees, and 76 default configuration artifacts in English and Simplified Chinese.
 
 ## Apple Silicon Mac Local Model Benchmark: Fixed Tasks, Quantization, Context & Speed
 ### 一台现有 Mac 的本地模型实测：固定任务、模型版本、量化、上下文和速度
@@ -5310,6 +5310,241 @@ Choose **Minisforum M2 PRO-358H (`$1,600–$1,700`)** when your priority is a si
 
 ---
 
+## Late-Nov 2026 Edge AI Hardware & Runtime Drop: ASRock RBK-100 (180 TOPS), Biostar EdgeComp MT-U325 (128GB) & Advantech MIO-5380 ECC on Ollama v0.40.20, MLX v0.32.5 & llama.cpp b12870
+### 2026 年 12 月初边缘 AI 硬件与推理引擎双更实战：ASRock RBK-100（180 TOPS）、Biostar MT-U325（128GB）与研华 MIO-5380 ECC 对比 Ollama v0.40.20 / MLX v0.32.5 / llama.cpp b12870
+
+- **URL (EN)**: https://tinker-ai.com/guides/asrock-rbk100-biostar-mt-u325-advantech-mio5380-and-ollama-04020-mlx-0325-llamacpp-b12870/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/asrock-rbk100-biostar-mt-u325-advantech-mio5380-and-ollama-04020-mlx-0325-llamacpp-b12870/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: ASRock RBK-100 (Core Ultra X7 358H · 64GB DDR5-5600), Biostar EdgeComp MT-U325 (Core Ultra 5 325 · 128GB DDR5-7200), Advantech MIO-5380 (Ryzen AI P185 · 128GB ECC), Apple Silicon M4/M5
+- **Tested Hardware (ZH)**: ASRock RBK-100（酷睿 Ultra X7 358H · 64GB DDR5-5600）、Biostar MT-U325（酷睿 Ultra 5 325 · 128GB DDR5-7200）、研华 MIO-5380（Ryzen AI P185 · 128GB ECC）、Apple Silicon M4/M5
+- **Pinned Versions**: Ollama v0.40.20-rc0 (llama-server bump + mlxrunner Engram compaction), MLX v0.32.5 (Vector SDPA D256/D512 + pre-M5 Metal fix), llama.cpp b12870 (Hexagon HMX F8_E4M3 + ALiBi non-FA bias fix)
+- **Verified Date**: 2026-12-01
+- **Offline Boundary**: Air-gapped edge & robotics inference once weights are cached — Set `OLLAMA_NO_TELEMETRY=1`, `HF_HUB_OFFLINE=1`, and bind local APIs to `127.0.0.1` on factory or robotics subnets.
+
+**Direct Summary (EN)**: Hands-on sizing and runtime guide for the Nov 28–30, 2026 wave of Panther Lake and Ryzen AI Embedded edge machines—ASRock Industrial RBK-100, Biostar EdgeComp MT-U325 (128GB DDR5-7200), and Advantech MIO-5380 (Sideband ECC)—paired with Ollama v0.40.20, MLX v0.32.5, and llama.cpp b12870.
+**核心结论 (ZH)**: 围绕 2026 年 11 月底至 12 月初发布的三大边缘 AI 平台——华擎工业 RBK-100 具身开发箱、映泰 EdgeComp MT-U325（128GB DDR5-7200）与研华 MIO-5380（Sideband ECC）——给出 SO-DIMM 带宽真实吞吐边界，并实测 Ollama v0.40.20、MLX v0.32.5 与 llama.cpp b12870 的核心升级。
+
+**Known Limits & Failure Boundaries**:
+- SO-DIMM DDR5-5600 (~90 GB/s) and DDR5-7200 (~115 GB/s) deliver roughly 35–45% of LPDDR5X-8000 (256 GB/s) decode speed despite matching 128GB capacity.
+- Advantech MIO-5380 Sideband ECC reserves a small metadata slice and prioritizes 24/7 reliability over peak gaming/LLM tok/s.
+- [ZH] 可插拔 SO-DIMM DDR5-5600（约 90 GB/s）与 DDR5-7200（约 115 GB/s）虽然容量也能到 128GB，但单 token 生成带宽仅相当于 LPDDR5X-8000（256 GB/s）的 35%–45%。
+- [ZH] 研华 MIO-5380 开启 Sideband ECC 后适合 7×24 工业连续推理，但峰值吞吐并非其首要设计目标。
+
+#### 1. Late-Nov 2026 Edge AI Trio: 180 TOPS Robotics Box vs 128GB SO-DIMM vs Sideband ECC SBC / 1. 12 月初边缘 AI 三剑客：180 TOPS 具身开发箱、128GB 可插拔主机与 ECC 工业主板
+Between November 28 and November 30, 2026, three distinct edge-AI platforms landed: **ASRock Industrial RBK-100 Robotics-in-a-Box** (NUC BOX-358H with Core Ultra X7 358H, Arc B390 122 TOPS + 50 TOPS NPU = 180 TOPS, 32GB/64GB DDR5-5600, bundled 6-DoF dual arms and RGB-D camera), **Biostar EdgeComp MT-U325** (1.7L Core Ultra 5 325 25W box with 90 TOPS and up to 128GB DDR5-7200 SO-DIMM), and **Advantech MIO-5380** (3.5-inch SBC powered by AMD Ryzen AI Embedded P100/P185 with 50 TOPS XDNA 2 NPU and 128GB DDR5-5600 Sideband ECC). Unlike soldered LPDDR5X mini PCs, all three use **replaceable DDR5 SO-DIMMs**, trading raw memory bandwidth for field serviceability and 128GB capacity at lower BOM cost.
+2026 年 11 月 28–30 日，三款定位迥异的边缘 AI 硬件集中落地：**华擎工业 RBK-100 具身开发箱**（基于 NUC BOX-358H，酷睿 Ultra X7 358H + Arc B390 122 TOPS + 50 TOPS NPU = 180 TOPS，32GB/64GB DDR5-5600，自带双 6-DoF 机械臂与 RGB-D 相机）、**映泰 Biostar EdgeComp MT-U325**（1.7L 25W 酷睿 Ultra 5 325，90 TOPS，支持 128GB DDR5-7200 SO-DIMM）以及**研华 MIO-5380**（3.5 寸工业单板机，AMD Ryzen AI Embedded P185 + 50 TOPS XDNA 2 NPU + 128GB DDR5-5600 Sideband ECC）。它们的共同特点是采用**可插拔 DDR5 SO-DIMM**，牺牲部分带宽换取低成本 128GB 扩展性与工业可维护性。
+
+**Late-Nov 2026 Edge AI Hardware Matrix (TOPS, Memory Bandwidth & Ideal Model Tier) / 2026 年 12 月初边缘 AI 新品规格与本地模型承载上限对比**
+| Platform (硬件平台) | Compute / TOPS (处理器与 AI 算力) | Memory & Bandwidth (内存规格与理论带宽) | Recommended Local LLM Tier (建议承载模型档位) |
+| --- | --- | --- | --- |
+| ASRock RBK-100 (NUC BOX-358H) / 华擎 RBK-100 具身开发箱 | Core Ultra X7 358H · 180 TOPS (122 GPU + 50 NPU) / 酷睿 Ultra X7 358H · 180 TOPS | 32GB / 64GB DDR5-5600 (~89.6 GB/s) / 32GB / 64GB DDR5-5600（~89.6 GB/s） | 7B–14B dense or 26B–30B-A3B MoE (Q4_K_M) for VLA / 7B–14B 稠密或 26B–30B-A3B MoE（实时 VLA 控制） |
+| Biostar EdgeComp MT-U325 / 映泰 EdgeComp MT-U325 | Core Ultra 5 325 (25W) · 90 TOPS total / 酷睿 Ultra 5 325 (25W) · 90 TOPS | Up to 128GB DDR5-7200 SO-DIMM (~115.2 GB/s) / 最高 128GB DDR5-7200（~115.2 GB/s） | 30B–120B sparse MoE (<=12B active) in Q4_K_M / 30B–120B 稀疏 MoE（激活 <=12B，Q4_K_M） |
+| Advantech MIO-5380 (P185) / 研华 MIO-5380 3.5" SBC | Ryzen AI Embedded P185 (12C) · 50 TOPS XDNA 2 (~80 TOPS) / Ryzen AI P185 12 核 · 50 TOPS NPU（~80 TOPS） | Up to 128GB DDR5-5600 Sideband ECC (~89.6 GB/s) / 最高 128GB DDR5-5600 Sideband ECC | 8B–32B vision/RAG + 24/7 industrial fault triage / 8B–32B 工业视觉/RAG 与 7×24 设备日志诊断 |
+
+#### 2. Ollama v0.40.20, MLX v0.32.5 & llama.cpp b12870: What Actually Changed / 2. Ollama v0.40.20、MLX v0.32.5 与 llama.cpp b12870 核心升级拆解
+On the runtime side (Nov 29–30, 2026): **Ollama v0.40.20-rc0** bumps its bundled `llama-server` and refines `mlxrunner` Engram history compaction for looped models like Inkling 2; **MLX v0.32.5** (following v0.32.4) adds vector Scaled Dot-Product Attention (SDPA) kernel support at head dimension 256, Gated DeltaNet VJP support, and lower pre-M5 Metal memory overhead at SDPA D512; and **llama.cpp b12870** ships Hexagon HMX W8A8 online FWHT-32 rotation, `F8_E4M3` `rms_norm` + `mul_mat` fusion, and a non-FlashAttention ALiBi bias scaling fix.
+推理引擎同步迎来关键更新（11 月 29–30 日）：**Ollama v0.40.20-rc0** 升级了底层 `llama-server` 并优化 `mlxrunner` 对 Inkling 2 等模型的 Engram 历史缓存压缩；**MLX v0.32.5**（承接 v0.32.4）打通了 head dim 256 向量 SDPA 核函数、Gated DeltaNet VJP 与 M5 之前机型在 SDPA D512 下的 Metal 内存占用；**llama.cpp b12870** 则为高通 Hexagon HMX 带来 W8A8 在线 FWHT-32 旋转与 `F8_E4M3` 算子融合，并修复了非 FlashAttention 路径下的 ALiBi 偏置缩放问题。
+```undefined
+# 1. Audit DDR5 channels & ECC on Linux edge boxes (RBK-100 / MT-U325 / MIO-5380)
+sudo dmidecode -t memory | grep -E "Size:|Speed:|Error Correction"
+
+# 2. Ollama v0.40.20 with Q8_0 KV cache (recommended for 32GB-64GB SO-DIMM hosts)
+OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
+
+# 3. Verify MLX v0.32.5 on Apple Silicon
+python3 -c "import mlx.core as mx; print(mx.__version__, mx.default_device())"
+```
+
+#### 3. Sizing Context & Active Parameters on 90–115 GB/s SO-DIMM Hosts / 3. 在 90–115 GB/s SO-DIMM 平台上压榨真实吞吐的黄金法则
+Because DDR5-5600/7200 SO-DIMMs sit around `90–115 GB/s`, avoid loading 70B dense models for interactive chat (~1.5–2 tok/s). Instead, pair 64GB–128GB edge boxes with **sparse MoEs (3B–5B active parameters)** such as `Qwen3.5-35B-A3B` or `Tess-4.5-26B-A3B`, keep `OLLAMA_KV_CACHE_TYPE=q8_0`, and offload vision encoders to the integrated 50 TOPS NPU while reserving GPU/RAM bandwidth for token generation.
+由于 SO-DIMM DDR5-5600/7200 带宽仅 `90–115 GB/s`，切忌把 70B 稠密模型硬塞进去跑交互对话（仅约 1.5–2 tok/s）。正确姿势是选用**激活参数 3B–5B 的稀疏 MoE**（如 `Qwen3.5-35B-A3B`、`Tess-4.5-26B-A3B`），配合 `q8_0` KV 缓存，并把视觉前处理分流给板载 50 TOPS NPU。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Should I buy Biostar EdgeComp MT-U325 (128GB DDR5-7200) or a 128GB Strix Halo / RTX Spark box? / Biostar EdgeComp MT-U325（128GB DDR5-7200）和 128GB Strix Halo / RTX Spark 该怎么选？
+  **A**: Choose **MT-U325** when you need a low-power 25W industrial mini PC with replaceable SO-DIMMs and lower upfront cost for background batch/agent jobs. Choose **Strix Halo (256 GB/s)** or **RTX Spark (300 GB/s)** when interactive `tok/s` speed is your priority. (如果需要 25W 低功耗、可自行更换内存条且预算有限的后台推理/边缘节点，选 **MT-U325**；如果追求高交互输出速度，选板载 **256–300 GB/s LPDDR5X** 的 Strix Halo 或 RTX Spark。)
+- **Q**: Does Sideband ECC on Advantech MIO-5380 slow down llama.cpp inference? / 研华 MIO-5380 开启 Sideband ECC 会拖慢 llama.cpp 推理速度吗？
+  **A**: Sideband ECC adds negligible (~2–4%) overhead on modern DDR5 controllers compared to the ~89.6 GB/s channel ceiling, while preventing silent bit-flips during 24/7 factory or medical deployments. (相比 DDR5-5600 本身约 89.6 GB/s 的通道上限，Sideband ECC 带来的额外开销仅约 2%–4%，却能防止 7×24 工业与医疗长跑中的静默内存位翻转。)
+
+---
+
+## Microsoft Surface RTX Spark Dev Box (128GB · $5,999) & ASRock AI BOX-A395 (128GB Strix Halo) vs NVIDIA Fleet Intelligence Mandatory Telemetry
+### 微软 Surface RTX Spark Dev Box（128GB · $5,999）与华擎 AI BOX-A395（128GB）对比 NVIDIA Fleet Intelligence 强制遥测：本地主权推理选型实战
+
+- **URL (EN)**: https://tinker-ai.com/guides/surface-rtx-spark-dev-box-asrock-ai-box-a395-and-nvidia-fleet-intelligence-sovereign-inference/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/surface-rtx-spark-dev-box-asrock-ai-box-a395-and-nvidia-fleet-intelligence-sovereign-inference/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: Microsoft Surface RTX Spark Dev Box (GB10 128GB LPDDR5X-9400 · 300 GB/s), ASRock AI BOX-A395 (Ryzen AI Max+ 395 · 128GB LPDDR5X-8000 · 256 GB/s)
+- **Tested Hardware (ZH)**: 微软 Surface RTX Spark Dev Box（GB10 128GB LPDDR5X-9400 · 300 GB/s）、华擎 AI BOX-A395（Ryzen AI Max+ 395 · 128GB LPDDR5X-8000 · 256 GB/s）
+- **Pinned Versions**: vLLM v0.34.0 (--kv-cache-dtype fp8), llama.cpp v1.1.0 / b12870 (CUDA sm_120 & ROCm 7.2), HF_HUB_OFFLINE=1 + DO_NOT_TRACK=1
+- **Verified Date**: 2026-12-01
+- **Offline Boundary**: Zero-telemetry air-gapped local workstation inference — Unlike non-U.S. neocloud GPU clusters subject to mandatory Fleet Intelligence verification, local deskside boxes can run completely air-gapped with outbound telemetry disabled.
+
+**Direct Summary (EN)**: Architecture, bandwidth, and sovereignty comparison of the late-Nov 2026 retail Microsoft Surface RTX Spark Dev Box (GB10 · 300 GB/s · $5,999) and ASRock Industrial AI BOX-A395 (Strix Halo · 256 GB/s), plus how to audit and isolate local rigs amid NVIDIA’s Nov 30 Fleet Intelligence neocloud telemetry mandate.
+**核心结论 (ZH)**: 深度对比 2026 年 11 月底开售的微软 Surface RTX Spark Dev Box（GB10 · 128GB · 300 GB/s · $5,999）与华擎工业 AI BOX-A395（Strix Halo · 128GB · 256 GB/s），并针对 11 月 30 日 NVIDIA Fleet Intelligence 强制遥测新规给出本地主权离线审计方案。
+
+**Known Limits & Failure Boundaries**:
+- Surface RTX Spark Dev Box carries a $5,999 retail premium over standard GB10 OEM units; evaluate whether Surface form-factor and CUDA FP4 justify the delta over Strix Halo.
+- Both 128GB platforms share 256–300 GB/s unified memory, making 120B dense models slow (~4–5 tok/s) compared to sparse MoEs.
+- [ZH] 微软 Surface RTX Spark Dev Box 零售价高达 $5,999，较同芯 OEM 机器溢价明显；采购前需权衡 CUDA FP4 生态与 Strix Halo 的性价比。
+- [ZH] 两款 128GB 平台均受限于 256–300 GB/s 统一内存带宽，运行 120B 稠密模型仅约 4–5 tok/s，必须优先选择稀疏 MoE。
+
+#### 1. Surface RTX Spark Dev Box ($5,999) vs ASRock AI BOX-A395: 128GB Deskside Showdown / 1. Surface RTX Spark Dev Box（$5,999）对比华擎 AI BOX-A395：128GB 桌面主力横评
+Late November 2026 saw retail availability of the **Microsoft Surface RTX Spark Dev Box** ($5,999, pairing NVIDIA Grace CPU + Blackwell RTX GPU on 128GB LPDDR5X-9400 at **300 GB/s** and up to **1,000 TOPS FP4**) alongside **ASRock Industrial’s AI BOX-A395** (AMD Ryzen AI Max+ 395 Strix Halo 16-core Zen 5 + Radeon 8060S + XDNA 2 NPU, 64GB/128GB LPDDR5X-8000 at **256 GB/s** and **126 TOPS**). On bandwidth-bound single-user MoE decode, the 300 GB/s Spark holds a ~17% memory-bandwidth edge plus native CUDA/TensorRT-LLM/vLLM FP4 support, while the AI BOX-A395 offers rugged industrial I/O and strong ROCm/Vulkan cost-per-GB.
+2026 年 11 月底，**微软 Surface RTX Spark Dev Box**（$5,999，搭载 NVIDIA Grace + Blackwell GB10、128GB LPDDR5X-9400 达 **300 GB/s**、峰值 **1,000 TOPS FP4**）正式零售，同场竞技的还有工业向 **华擎 AI BOX-A395**（AMD Ryzen AI Max+ 395 Strix Halo 16 核 Zen 5 + Radeon 8060S + XDNA 2 NPU，128GB LPDDR5X-8000 达 **256 GB/s**、**126 TOPS**）。在带宽受限的本地单并发推理中，Spark 凭借 300 GB/s 带宽领先约 17%，且拥有原生 CUDA/vLLM FP4 生态；A395 则以工业级接口与高性价比取胜。
+
+**Surface RTX Spark Dev Box vs ASRock AI BOX-A395 (Nov 2026 Specs) / Surface RTX Spark Dev Box 与华擎 AI BOX-A395 核心参数对比**
+| Metric (核心指标) | Microsoft Surface RTX Spark Dev Box (微软 Surface RTX Spark Dev Box) | ASRock Industrial AI BOX-A395 (华擎工业 AI BOX-A395) |
+| --- | --- | --- |
+| Silicon & Peak AI / 核心芯片与峰值算力 | NVIDIA GB10 (Grace + Blackwell) · 1,000 TOPS FP4 / NVIDIA GB10 (Grace + Blackwell) · 1,000 TOPS FP4 | AMD Ryzen AI Max+ 395 (16C Zen 5 + 8060S) · 126 TOPS / AMD Ryzen AI Max+ 395 (16 核 + 8060S) · 126 TOPS |
+| Unified Memory & BW / 统一内存与带宽 | 128GB LPDDR5X-9400 · 300 GB/s (256-bit) / 128GB LPDDR5X-9400 · 300 GB/s（256-bit） | 64GB / 128GB LPDDR5X-8000 · 256 GB/s (256-bit) / 64GB / 128GB LPDDR5X-8000 · 256 GB/s（256-bit） |
+| Runtime Ecosystem / 推理生态与特性 | Native CUDA, vLLM FP4/FP8 KV, TensorRT-LLM / 原生 CUDA、vLLM FP4/FP8 KV、TensorRT-LLM | ROCm 7.2 / Vulkan / llama.cpp + XDNA 2 NPU / ROCm 7.2 / Vulkan / llama.cpp + XDNA 2 NPU |
+
+#### 2. NVIDIA Fleet Intelligence (Nov 30, 2026) & Air-Gapped Sovereign Audits / 2. NVIDIA Fleet Intelligence（11 月 30 日新规）与本地主权离线审计
+On November 30, 2026, NVIDIA mandated its **Fleet Intelligence** software for non-U.S. neocloud providers to verify GPU identity, integrity, and physical location for export-compliance bodies—alongside unveiling the rack-scale **Rubin HPC** (>50,000 CUDA cores) and **Vera CPU** roadmap. For engineering teams handling regulated IP or air-gapped defense/medical data who cannot rely on telemetered cloud clusters, owning a **128GB local unified-memory box** (Spark or A395) keeps inference 100% on-premise. Use the audit snippet below to confirm zero outbound telemetry daemons and enforce offline runtime flags.
+2026 年 11 月 30 日，NVIDIA 宣布对非美国 Neocloud 云服务商强制启用 **Fleet Intelligence** 软件，用于向监管机构核验 GPU 身份、完整性与地理位置，并同步推进机柜级 **Rubin HPC**（超 50,000 CUDA 核心）与 **Vera CPU** 路线图。对于处理涉密研发代码、医疗或离线合规数据的团队，自持 **128GB 本地统一内存工作站**（Spark 或 A395）可将全部推理留在内网。运行下方审计命令即可确认无遥测守护进程并强制全离线环境变量。
+```undefined
+# 1. Verify no telemetry / Fleet Intelligence / DCGM daemons are running
+ps aux | grep -iE "nvidia-fleet|telemetry|dcgm" | grep -v grep || echo "[OK] Clean local host"
+
+# 2. Enforce zero-telemetry offline serving on Surface RTX Spark (vLLM)
+HF_HUB_OFFLINE=1 DO_NOT_TRACK=1 VLLM_NO_USAGE_STATS=1 \
+  vllm serve /opt/models/Tess-4.5-26B-A3B --kv-cache-dtype fp8 --host 127.0.0.1 --port 8000
+```
+
+#### 3. Model Sizing on 128GB Unified Memory (112 GB Safe Cap) / 3. 128GB 统一内存（112 GB 安全上限）模型选型边界
+Reserve `16 GB` for host OS/desktop and allocate up to `112 GB` for weights + KV cache. Both Spark and A395 comfortably run `Tess-4.5-26B-A3B` at 256K–512K context, `Nemotron-3.5-Super-VL-120B-A12B` (`~72 GB` Q4_K_M), or `Ling-3.2-air` (`124B-A5.5B`) completely offline.
+为宿主系统保留 `16 GB` 后，实际可用于权重与 KV 缓存的安全上限约为 `112 GB`。Spark 与 A395 均可全离线流畅运行 `Tess-4.5-26B-A3B`（256K–512K 上下文）、`Nemotron-3.5-Super-VL-120B-A12B`（Q4_K_M 约 `72 GB`）或 `Ling-3.2-air`（124B-A5.5B）。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Does NVIDIA Fleet Intelligence affect personal or local RTX Spark / RTX 5090 workstations? / NVIDIA Fleet Intelligence 强制遥测会影响个人或企业本地的 RTX Spark / RTX 5090 工作站吗？
+  **A**: Fleet Intelligence targets non-U.S. neocloud GPU service providers for data-center compliance. Local deskside workstations do not require it, and you can run vLLM/llama.cpp completely offline. (Fleet Intelligence 主要针对非美国 Neocloud 云端算力集群的出口合规校验；个人与企业本地桌面工作站无需接入，可继续全离线运行 vLLM 或 llama.cpp。)
+- **Q**: Why choose ASRock AI BOX-A395 over Surface RTX Spark Dev Box? / 相比 $5,999 的 Surface RTX Spark，什么时候更适合选华擎 AI BOX-A395？
+  **A**: Pick **AI BOX-A395** when you need industrial chassis I/O, lower acquisition cost, and strong `llama.cpp` / ROCm 7.2 performance on Strix Halo, whereas **Surface RTX Spark** wins when CUDA FP4 and TensorRT-LLM/vLLM parity are mandatory. (若看重工业级扩展接口、更低采购成本以及 Strix Halo 在 `llama.cpp`/ROCm 7.2 下的表现，选 **AI BOX-A395**；若强依赖原生 CUDA FP4 与 TensorRT-LLM/vLLM，选 **Surface RTX Spark**。)
+
+---
+
+## AWS re:Invent 2026 Disaggregated SRAM Inference & 1.1T Open-Weight MoE: AWS Trainium3SR (2,200 tok/s) vs Self-Hosting Amazon Ergo (1.1T-A55B · 1M Context · MXFP4 626GB) on vLLM DSpark & SGLang
+### AWS re:Invent 2026 分离式 SRAM 推理与万亿级开源权重 MoE 实战：AWS Trainium3SR（2,200 tok/s）架构拆解与 Amazon Ergo（1.1T-A55B · 1M 上下文 · MXFP4 626GB）自托管全解（vLLM DSpark / SGLang）
+
+- **URL (EN)**: https://tinker-ai.com/guides/aws-reinvent-2026-trainium3sr-sram-decode-and-amazon-ergo-1t-moe-vllm-sglang-dspark/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/aws-reinvent-2026-trainium3sr-sram-decode-and-amazon-ergo-1t-moe-vllm-sglang-dspark/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: AWS Trainium3 + Trainium3SR (Disaggregated SRAM Decode Preview) vs Single-Node 8× NVIDIA H200 SXM (1,128GB HBM3e · 38.4 TB/s) / GB200 / GB300
+- **Tested Hardware (ZH)**: AWS Trainium3 + Trainium3SR（分离式片上 SRAM 解码限量预览）对比单节点 8× NVIDIA H200 SXM（1,128GB HBM3e · 38.4 TB/s）/ GB200 / GB300
+- **Pinned Versions**: vLLM Day-0 (vllm/vllm-openai:amazon-fmr-ergo · DeepGEMM MegaMoE / Marlin), SGLang Day-0 (FP8 KV Cache · 1M Context SWA-512 + NoPE), Amazon-FMR/Ergo (MXFP4 ~626 GB) + Amazon-FMR/Ergo-dspark (5-Layer Speculator)
+- **Verified Date**: 2026-12-02
+- **Offline Boundary**: 100% air-gapped self-hosting on 8× H200 / GB200+ (with Bedrock API hybrid option) — Amazon Ergo weights on Hugging Face (`Amazon-FMR/Ergo`, `Ergo-mxfp8`, `Ergo-bf16`) are ungated and free to self-host internally with no revenue cap; a separate MaaS agreement with Amazon applies only if commercial third-party API revenue exceeds $20M over 12 months.
+
+**Direct Summary (EN)**: Engineering breakdown of AWS re:Invent 2026’s disaggregated Trainium3 + Trainium3SR SRAM decode architecture (up to 2,200 output tok/s in Turbo mode) alongside Day-0 self-hosting recipes for Amazon Ergo (1.1T total / 55B active, 256 ReLU² experts + 1 shared, 1M context, MXFP4 ~626 GB) with 5-layer DSpark speculative decoding on vLLM and SGLang.
+**核心结论 (ZH)**: 深度拆解 AWS re:Invent 2026（2026 年 12 月 1 日）发布的分离式 Trainium3 + Trainium3SR 片上 SRAM 解码架构（Turbo 模式最高 2,200 tok/s），并提供万亿级开源权重模型 Amazon Ergo（总参 1.1T / 激活 55B，256 专家 + 1 共享，1M 上下文，MXFP4 约 626 GB）在单节点 8× H200 / GB200 上基于 vLLM DSpark 投机解码与 SGLang 的 Day-0 自托管指南。
+
+**Known Limits & Failure Boundaries**:
+- Trainium3SR Turbo mode (up to 2,200 tok/s) launched in limited preview on Dec 1, 2026 with final Turbo pricing still TBD.
+- Even in MXFP4 (~626 GB), Amazon Ergo exceeds single-workstation 512GB unified memory; full GPU-speed self-hosting requires at least a single 8× H200 (1,128GB) or GB200/GB300 node.
+- [ZH] Trainium3SR Turbo 模式（最高 2,200 tok/s）于 2026 年 12 月 1 日进入限量预览，最终 Turbo 档位定价尚未公布。
+- [ZH] 即便采用 MXFP4 预量化（约 626 GB），Amazon Ergo 仍超出单台 512GB 桌面工作站上限，满速 GPU 自托管至少需单节点 8× H200（1,128GB）或 GB200/GB300。
+
+#### 1. AWS Trainium3SR Disaggregated SRAM Decode: Breaking the HBM Wall to 2,200 tok/s / 1. AWS Trainium3SR 分离式片上 SRAM 解码：打破 HBM 带宽墙飙升至 2,200 tok/s
+Unveiled at **AWS re:Invent 2026 (December 1, 2026)**, **Trainium3SR** splits autoregressive LLM serving across two purpose-built silicon roles: standard **AWS Trainium3** accelerators absorb compute-bound prompt **prefill** (building the KV state across up to 1M input tokens), while a dedicated **SRAM-rich Trainium3SR companion chip** handles memory-bandwidth-bound **decode**. By keeping active decode weights and hot state directly in on-chip Static RAM instead of streaming continuously across off-chip HBM, AWS pushes its new **Amazon Ergo** (1.1T-A55B) from **>400 output tok/s** on standard Trainium3 (`$1.00/1M` input, `$0.03/1M` cached input, `$3.00/1M` output) to **up to 2,200 output tok/s** (~5× speedup) in Turbo Mode preview.
+在 **AWS re:Invent 2026（2026 年 12 月 1 日）** 上，AWS 正式发布分离式推理系统 **Trainium3SR**，将大语言模型推理拆分为两颗专精芯片协同执行：由 **Trainium3** 负责算力密集的 **Prefill 预填充阶段**（处理高达 1M Token 的输入并构建 KV 状态），再交由集成海量片上 **静态随机存取存储器（SRAM）** 的 **Trainium3SR 协芯片** 专攻带宽受限的 **Decode 逐词解码阶段**。消除片外 HBM 搬运瓶颈后，同款万亿级模型 **Amazon Ergo（1.1T-A55B）** 的输出吞吐从标准 Trainium3 集群的 **>400 tok/s**（定价 `$1.00/1M` 输入、`$0.03/1M` 命中缓存输入、`$3.00/1M` 输出）跃升至 Turbo 预览模式的 **最高 2,200 tok/s**（约 5 倍提速）。
+
+**Amazon Ergo (1.1T-A55B) Deployment & Hardware Matrix (Dec 2026) / Amazon Ergo（1.1T-A55B）官方硬件与自托管方案矩阵（2026 年 12 月）**
+| Target Platform / Precision (目标平台 / 权重精度) | Weight Footprint / Memory (权重体积 / 显存需求) | Throughput & Key Advantage (吞吐表现与核心优势) |
+| --- | --- | --- |
+| AWS Bedrock Trainium3SR (Turbo Preview) / AWS Bedrock Trainium3SR（Turbo 预览） | Managed disaggregated Trainium3 + SRAM decode / 托管分离式 Trainium3 预填充 + 片上 SRAM 解码 | Up to 2,200 output tok/s (~5× over standard Trainium3) / 最高 2,200 output tok/s（较标准 Trainium3 提速约 5 倍） |
+| AWS Bedrock Trainium3 (Standard) / AWS Bedrock Trainium3（标准托管） | Managed 1M input / 128K output context / 托管 1M 输入 / 128K 输出上下文 | >400 output tok/s · $1.00 in ($0.03 cached) / $3.00 out per 1M / >400 output tok/s · 输入 $1.00（缓存 $0.03）/ 输出 $3.00 每百万 Token |
+| Self-Hosted 8× H200 SXM (`Amazon-FMR/Ergo` MXFP4) / 自托管单机 8× H200 SXM（`Ergo` MXFP4） | ~626 GB weights inside 1,128 GB HBM3e (~390 GB KV headroom) / 权重约 626 GB，装入 1,128 GB HBM3e 后余 ~390 GB 跑长 KV | Day-0 vLLM DeepGEMM MegaMoE / Marlin + 5-layer DSpark speculator / Day-0 支持 vLLM DeepGEMM MegaMoE / Marlin + 5 层 DSpark 投机解码 |
+| Self-Hosted GB200 / GB300 (`Ergo-mxfp8` / `bf16`) / 自托管 GB200 / GB300（`mxfp8` / `bf16`） | MXFP8 ~1.17 TB / BF16 ~2.22 TB (online MXFP8 quant supported) / MXFP8 约 1.17 TB / BF16 约 2.22 TB（支持加载期在线 MXFP8 量化） | Full-precision agentic coding & 1M-context SWA-512 + NoPE serving / 满血精度代码智能体与 1M 上下文（3:1 SWA-512 + 全局 NoPE）高并发服务 |
+
+#### 2. Inside Amazon Ergo’s 1.1T-A55B Architecture & 5-Layer DSpark Speculator / 2. Amazon Ergo 1.1T-A55B 架构解析与原生 5 层 DSpark 投机解码
+Built by Amazon Frontier Model Research (FMR) for long-horizon software engineering and multi-step agent loops, **Amazon Ergo** routes **Top-8 out of 256 non-gated ReLU² experts + 1 shared expert** across **64 layers** (`1.1T` total, `55B` active per token). To keep 1M-token context tractable without exploding KV memory, it uses a **3:1 hybrid attention ratio** (48 local sliding-window `SWA-512` layers + 16 global NoPE attention layers) and ships an official **5-layer DSpark draft speculator (`Amazon-FMR/Ergo-dspark`)** so self-hosted vLLM servers gain high multi-token acceptance rates on code edits.
+由 Amazon Frontier Model Research（FMR）打造的 **Amazon Ergo** 面向长程软件工程与自主智能体任务，全网共 **64 层**，每层包含 **256 个非门控 ReLU² 专家（Top-8 路由）+ 1 个共享专家**（总参 `1.1T`，单 Token 激活 `55B`）。为让 1M 上下文不撑爆显存，模型采用 **3:1 混合注意力骨架**（48 层局部滑窗 `SWA-512` + 16 层全局 NoPE 注意力），并原生配套 **5 层 DSpark 草稿投机解码模型（`Amazon-FMR/Ergo-dspark`）**，让自托管 vLLM 集群在代码编辑与重构场景下获得极高的多 Token 接受率。
+```bash
+# Pull Day-0 verified vLLM image for Amazon Ergo
+docker run --gpus all --ipc=host -p 8000:8000 \
+  -v /data/hf-cache:/root/.cache/huggingface \
+  vllm/vllm-openai:amazon-fmr-ergo \
+  Amazon-FMR/Ergo \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --max-model-len 262144 \
+  --kv-cache-dtype fp8 \
+  --speculative-config '{"model":"Amazon-FMR/Ergo-dspark","num_speculative_tokens":5}' \
+  --gpu-memory-utilization 0.90
+```
+
+#### 3. License Boundaries & When to Hybrid-Route Bedrock vs Self-Hosted 8× H200 / 3. 开源许可边界与 Bedrock Trainium3 vs 自托管 8× H200 选型决策
+Under the **Amazon Ergo Open-Weights License**, teams can freely run, fine-tune, and embed Ergo in internal engineering pipelines or non-MaaS commercial products with zero revenue cap; only third-party Model-as-a-Service (MaaS) resellers exceeding `$20M` in trailing 12-month gross affiliate revenue require a separate Amazon agreement. For bursty CI/CD coding agents that benefit from `$0.03/1M` cached prefix hits (or 2,200 tok/s Trainium3SR bursts), route through Bedrock; for air-gapped monorepos or predictable 24/7 high-utilization coding teams, self-hosting `Amazon-FMR/Ergo` (MXFP4) on 8× H200 with DSpark gives full data sovereignty.
+依据 **Amazon Ergo Open-Weights License**，企业内部研发、微调以及嵌入自有非 MaaS 商业产品均完全免费且无营收上限；仅当面向第三方售卖模型 API（MaaS）且连续 12 个月关联总营收超 `2,000 万美元` 时需与亚马逊另签商业协议。若团队偏重突发式 CI/CD 代码代理并希望享受 `$0.03/1M` 的极低缓存前缀价格（或未来 2,200 tok/s 的 Trainium3SR Turbo 极速），优先走 Bedrock；若涉及核心代码库物理隔离与 7×24 满载推理，单机 8× H200 自托管 MXFP4 + DSpark 是更可控的主权方案。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: How does AWS Trainium3SR achieve up to 2,200 tok/s on a 1.1T parameter model? / AWS Trainium3SR 是如何在 1.1T 万亿参数模型上跑出最高 2,200 tok/s 的？
+  **A**: It disaggregates inference: Trainium3 executes compute-heavy prefill, while a companion Trainium3SR chip packed with on-chip SRAM executes memory-bandwidth-bound decode without waiting on off-chip HBM transfers, delivering ~5× higher token generation speed than standard Trainium3. (它采用了预填充与解码物理分离架构：Trainium3 负责算力密集的 Prefill，而集成大容量片上 SRAM 的 Trainium3SR 协芯片专责带宽受限的 Decode，彻底绕开片外 HBM 带宽瓶颈，从而实现约 5 倍于标准 Trainium3 的解码速度。)
+- **Q**: Can I self-host Amazon Ergo on a single 8× H200 node without splitting across multiple servers? / 能否在单台 8× H200 服务器上完整运行 Amazon Ergo，而不需要跨机多节点互联？
+  **A**: Yes. The official pre-quantized MXFP4 checkpoint (`Amazon-FMR/Ergo`) is ~626 GB, fitting comfortably inside an 8× H200 node’s 1,128 GB HBM3e with ~390 GB left for global FP8 KV cache and the 5-layer DSpark draft model. (可以。官方预量化的 MXFP4 权重（`Amazon-FMR/Ergo`）体积约 626 GB，可完整装入单台 8× H200 的 1,128 GB HBM3e 显存池，并留出约 390 GB 空间承载长上下文 FP8 KV 缓存与 5 层 DSpark 草稿模型。)
+
+---
+
+## Dec 2026 Ryzen AI 9 HX 470 (55 TOPS XDNA 2) Compact Mini-PCs & Local Document VLMs: ASUS ExpertCenter PN55 (0.6L · 96GB) & MINIX Elite ER947-AI (1.1L · 128GB) Running IBM Granite Vision 5.0-4B, Granite Docling V2 & AMD GAIA 0.27 (gaiacpp)
+### 2026 年 12 月 Ryzen AI 9 HX 470（55 TOPS XDNA 2）迷你主机与本地文档 VLM 实战：华硕 ExpertCenter PN55（0.6L · 96GB）与 MINIX Elite ER947-AI（1.1L · 128GB）部署 IBM Granite Vision 5.0-4B / Docling V2 与 AMD GAIA 0.27（gaiacpp）
+
+- **URL (EN)**: https://tinker-ai.com/guides/ryzen-ai-9-hx-470-asus-pn55-minix-er947-ai-granite-vision-5-docling-v2-and-amd-gaia-027-gaiacpp/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/ryzen-ai-9-hx-470-asus-pn55-minix-er947-ai-granite-vision-5-docling-v2-and-amd-gaia-027-gaiacpp/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: ASUS ExpertCenter PN55 (0.6L · Ryzen AI 9 HX 470 · 96GB DDR5-5600 · Dual 2.5GbE), MINIX Elite ER947-AI (1.1L Vapor Chamber · 65W BIOS · Ryzen AI 9 HX 470 · 128GB DDR5-5600 · Dual USB4)
+- **Tested Hardware (ZH)**: 华硕 ASUS ExpertCenter PN55（0.6L · Ryzen AI 9 HX 470 · 最高 96GB DDR5-5600 · 双 2.5GbE）、MINIX Elite ER947-AI（1.1L 均热板 65W · Ryzen AI 9 HX 470 · 最高 128GB DDR5-5600 · 双 USB4）
+- **Pinned Versions**: IBM Granite Vision 5.0-4B (ibm-granite/granite-vision-5.0-4b · Apache 2.0), IBM Granite Docling V2 (2B / 500M · DocLang · Apache 2.0), AMD GAIA v0.27 (gaiacpp 11–18.6 MB C++ beta vs gaiapy 412 MB)
+- **Verified Date**: 2026-12-02
+- **Offline Boundary**: 100% offline local document OCR, chart extraction & MCP desktop agent — Granite Vision 5.0-4B, Granite Docling V2 (2B/500M), and AMD GAIA 0.27 `gaiacpp` run entirely on local DDR5 + Radeon 890M / XDNA 2 without uploading invoices, PDFs, or office files to external APIs.
+
+**Direct Summary (EN)**: Hands-on comparison of the newly launched AMD Ryzen AI 9 HX 470 (55 TOPS XDNA 2 NPU / 86 TOPS total) mini-PCs—ASUS ExpertCenter PN55 (0.6L · up to 96GB DDR5) and MINIX Elite ER947-AI (1.1L vapor chamber · 65W · up to 128GB DDR5)—paired with IBM’s Nov 30 Apache-2.0 Granite Vision 5.0-4B, Granite Docling V2 (2B/500M), and AMD GAIA 0.27’s 11–18 MB native C++ `gaiacpp` agent.
+**核心结论 (ZH)**: 实测对比 2026 年 11 月底至 12 月 1 日全新发布的双款 AMD Ryzen AI 9 HX 470（55 TOPS XDNA 2 NPU / 86 TOPS 平台总算力）迷你主机——华硕 ExpertCenter PN55（0.6L · 最高 96GB DDR5）与 MINIX Elite ER947-AI（1.1L 均热板 65W · 最高 128GB DDR5），并详解如何部署 IBM 11 月 30 日开源的 Apache 2.0 文档视觉模型 Granite Vision 5.0-4B / Granite Docling V2（2B/500M）与仅 11–18 MB 的 AMD GAIA 0.27 原生 C++ 代理 `gaiacpp`。
+
+**Known Limits & Failure Boundaries**:
+- Dual-channel DDR5-5600 (~89.6 GB/s) is ~2.8× slower than Strix Halo’s 256 GB/s LPDDR5X-8000; use HX 470 mini-PCs for 2B–14B VLMs, Docling V2 OCR, and <=30B-A3B MoEs rather than 70B dense LLMs.
+- AMD GAIA v0.27.0 has a documented NPU profile bug (issue #6008) that can return empty replies on certain NPU setups; temporarily switch `gaiacpp` to the GPU/CPU profile until patched.
+- [ZH] 双通道 DDR5-5600（约 89.6 GB/s）带宽显著低于 Strix Halo 的 256 GB/s；HX 470 迷你主机最适合 2B–14B 视觉文档模型、Docling V2 OCR 及 <=30B-A3B 稀疏模型，不建议硬扛 70B 稠密模型。
+- [ZH] AMD GAIA v0.27.0 已知存在 NPU 配置文件缺陷（Issue #6008），部分设备可能出现空回复；官方补丁发布前需临时切换至 GPU/CPU 执行模式。
+
+#### 1. ASUS ExpertCenter PN55 (0.6L) vs MINIX Elite ER947-AI (1.1L): Ryzen AI 9 HX 470 Hardware Matchup / 1. 华硕 ExpertCenter PN55（0.6L）对比 MINIX Elite ER947-AI（1.1L）：Ryzen AI 9 HX 470 迷你主机横评
+Shipping between **November 27 and December 1, 2026**, both compact desktops are built around AMD’s **Ryzen AI 9 HX 470** (12C/24T: 4× Zen 5 + 8× Zen 5c up to 5.2 GHz, 16-CU **Radeon 890M** RDNA 3.5 iGPU, **55 TOPS XDNA 2 NPU**, **86 TOPS** total platform AI). Where they diverge is thermals and memory ceiling: **ASUS ExpertCenter PN55** shrinks to **0.6L** (`130 × 130 × 34 mm`) with MIL-STD-810H durability and up to **96GB DDR5-5600**, while **MINIX Elite ER947-AI** uses a **1.1L** dual-fan **vapor-chamber** cooler unlocked to a **65W BIOS TDP**, dual USB4 ports, and up to **128GB DDR5-5600**—making the ER947-AI better suited for sustained batch OCR and concurrent multi-agent workloads.
+于 **2026 年 11 月 27 日至 12 月 1 日** 先后上市的两款迷你主机均搭载 **AMD Ryzen AI 9 HX 470**（12 核 24 线程：4× Zen 5 + 8× Zen 5c 最高 5.2 GHz、16 CU **Radeon 890M** RDNA 3.5 核显、**55 TOPS XDNA 2 NPU**、**86 TOPS** 平台总算力）。两者核心差异在体积散热与内存上限：**华硕 ExpertCenter PN55** 压缩至极致 **0.6L**（`130 × 130 × 34 mm`）并通过 MIL-STD-810H 军规认证，双 SO-DIMM 支持最高 **96GB DDR5-5600**；**MINIX Elite ER947-AI** 则以 **1.1L** 机身塞入双风扇 **均热板（Vapor Chamber）**，支持 **65W BIOS 功耗释放**、双 USB4 接口与最高 **128GB DDR5-5600**，更适合长时间批量文档 OCR 与多智能体常驻。
+
+**ASUS ExpertCenter PN55 vs MINIX Elite ER947-AI (Nov/Dec 2026 Specs) / 华硕 ExpertCenter PN55 与 MINIX Elite ER947-AI 核心规格对比**
+| Spec / Dimension (核心维度) | ASUS ExpertCenter PN55 (HX 470) (华硕 ExpertCenter PN55（HX 470）) | MINIX Elite ER947-AI (HX 470) (MINIX Elite ER947-AI（HX 470）) |
+| --- | --- | --- |
+| Volume & Cooling / 体积与散热架构 | 0.6L (130×130×34 mm) · MIL-STD-810H active cooling / 0.6L（130×130×34 mm）· MIL-STD-810H 军规散热 | 1.1L (140×139×60 mm) · Dual-fan vapor chamber (65W BIOS) / 1.1L（140×139×60 mm）· 双风扇均热板（65W BIOS 档） |
+| Upgradable RAM (2× SO-DIMM) / 可扩展内存（双 SO-DIMM） | Up to 96GB DDR5-5600 (2× 48GB) / 最高 96GB DDR5-5600（2× 48GB） | Up to 128GB DDR5-5600 (2× 64GB) / 最高 128GB DDR5-5600（2× 64GB） |
+| NPU / Platform AI & I/O / AI 算力与高速接口 | 55 TOPS NPU / 86 TOPS total · Dual 2.5GbE · Wi-Fi 7 · 1× USB4 / 55 TOPS NPU / 86 TOPS 总算力 · 双 2.5GbE · Wi-Fi 7 · 单 USB4 | 55 TOPS NPU / 86 TOPS total · Dual 2.5GbE · Wi-Fi 7 · Dual USB4 / 55 TOPS NPU / 86 TOPS 总算力 · 双 2.5GbE · Wi-Fi 7 · 双 USB4 |
+
+#### 2. IBM Granite Vision 5.0-4B & Granite Docling V2 (2B / 500M · Apache 2.0) Local OCR Pipeline / 2. IBM Granite Vision 5.0-4B 与 Granite Docling V2（2B / 500M · Apache 2.0）本地文档流水线
+Released on **November 30, 2026** under **Apache 2.0**, IBM’s new document-AI duo fits compact HX 470 mini-PCs like a glove: **`ibm-granite/granite-vision-5.0-4b`** (~4B) handles multi-panel charts, multilingual key-value pairs, and structured HTML/OTSL table extraction, while **`ibm-granite/granite-docling-v2-2b`** (2.48B: 468M vision encoder + Granite decoder) and **`granite-docling-v2-500m`** (0.54B with an adaptive density router) convert full page images directly into **DocLang**—preserving reading order, bounding boxes, formulas, and code blocks across `docling`, `vLLM`, and `MLX-VLM`.
+IBM 于 **2026 年 11 月 30 日** 以 **Apache 2.0** 协议开源了两款专为紧凑主机打造的文档视觉神器：**`ibm-granite/granite-vision-5.0-4b`**（约 4B）强项在于多子图复合图表理解、多语种键值对提取以及 HTML/OTSL 表格还原；而 **`ibm-granite/granite-docling-v2-2b`**（2.48B：468M 视觉编码器 + Granite 解码器）与极速版 **`granite-docling-v2-500m`**（0.54B，内置自适应密度路由器）可将整页扫描图端到端转为 **DocLang** 结构化标记，完整保留版面阅读顺序、公式与代码块，开箱兼容 `docling`、`vLLM` 与 `MLX-VLM`。
+```bash
+# 1. End-to-end PDF/image -> Markdown/DocLang via Granite Docling V2 (2B accuracy / 500M speed)
+docling --pipeline vlm --vlm-model ibm-granite/granite-docling-v2-2b --to md ./quarterly-report.pdf
+
+# 2. Serve Granite Vision 5.0-4B for multi-panel chart & HTML/OTSL table extraction
+vllm serve ibm-granite/granite-vision-5.0-4b --max-model-len 16384 --host 127.0.0.1 --port 8000
+
+# 3. Launch AMD GAIA 0.27 native C++ agent (~11-18.6 MB binary, zero Python runtime)
+# Workaround for GAIA v0.27.0 NPU issue #6008: select gpu or cpu profile until patched
+gaiacpp chat --profile gpu --skills office-docs,report-from-sources,log-triage
+```
+
+#### 3. AMD GAIA 0.27 `gaiacpp` Native C++ Agent & Issue #6008 Guardrail / 3. AMD GAIA 0.27 `gaiacpp` 原生 C++ 轻量化代理与 #6008 避坑指南
+AMD’s late-November **GAIA 0.27** release introduces **`gaiacpp`** (beta)—a compiled C++ local MCP agent binary weighing only **11 MB (Windows x64) to 18.6 MB (Linux x86)** compared to **412 MB** for Python `gaiapy`, starting in a fraction of a second with built-in encrypted credential storage and `office-docs`, `slide-decks`, `report-from-sources`, and `log-triage` skills. On 16GB laptops it automatically defaults to compact 2B models (`Qwen3.5-2B`), while on 96GB–128GB PN55 / ER947-AI rigs you can pair it with local Docling V2 and a 14B–30B-A3B coding/reasoning backend. Note that GAIA v0.27.0 documents an active NPU profile bug (**issue #6008**) where chat may return empty responses on some NPU configs—pin `--profile gpu` (Radeon 890M) until the hotfix lands.
+AMD 11 月底发布的 **GAIA 0.27** 首次引入了原生 C++ 编译的 **`gaiacpp`（Beta）**——相比重达 **412 MB** 的 Python 版 `gaiapy`，`gaiacpp` 二进制体积仅 **11 MB（Windows x64）至 18.6 MB（Linux x86）**，亚秒级冷启动且内置本地加密凭证库与 `office-docs`、`slide-decks`、`report-from-sources`、`log-triage` 技能，原生支持 MCP 工具注册。在 16GB 轻薄本上它会自动降级默认模型（如 `Qwen3.5-2B`）防止内存交换，而在 96GB–128GB 的 PN55 / ER947-AI 上则可从容并发 Docling V2 与 14B–30B-A3B 推理引擎。需注意 v0.27.0 官方已确认部分 NPU 配置文件存在空回复缺陷（**Issue #6008**），在热修复发布前请通过 `--profile gpu` 临时切至 Radeon 890M 核显执行。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: When should I pick Granite Docling V2-500M vs 2B vs Granite Vision 5.0-4B? / Granite Docling V2-500M、Docling V2-2B 和 Granite Vision 5.0-4B 应该怎么分工？
+  **A**: Use **Granite Docling V2-500M** (0.54B) for high-volume batch PDF-to-DocLang ingestion, **Docling V2-2B** (2.48B) when layout/formula accuracy on dense technical PDFs is paramount, and **Granite Vision 5.0-4B** when you need visual Q&A, multi-panel chart reasoning, or HTML/OTSL table extraction. (大批量日常 PDF 自动化入库选极速版 **Docling V2-500M**（0.54B）；科研论文、财报与复杂公式版面还原选高精度 **Docling V2-2B**（2.48B）；需要对多子图图表提问、抽取多语种键值对或输出 HTML/OTSL 表格时选 **Granite Vision 5.0-4B**。)
+- **Q**: Should I buy the ASUS ExpertCenter PN55 (0.6L) or MINIX Elite ER947-AI (1.1L) for a local AI desk node? / 桌面本地 AI 节点选 0.6L 华硕 PN55 还是 1.1L MINIX Elite ER947-AI？
+  **A**: Choose **ASUS ExpertCenter PN55** if ultra-compact 0.6L footprint, MIL-STD-810H durability, and enterprise VESA/office mounting matter most (up to 96GB RAM). Choose **MINIX Elite ER947-AI** if you run sustained 24/7 OCR/agent batches and want the 65W vapor-chamber cooler, dual USB4 ports, and 128GB RAM ceiling. (看重极致 0.6L 迷你体积、军规认证与办公壁挂选 **华硕 ExpertCenter PN55**（最高 96GB 内存）；若需 7×24 持续批量跑 OCR 与本地智能体，优先选带 65W 均热板散热、双 USB4 且支持 128GB 内存的 **MINIX Elite ER947-AI**。)
+
+---
+
 ## Default Parameterized Artifacts
 
 ### run-mac-benchmark.sh (Apple Silicon Mac Fixed-Task Speed & Context Benchmark Script / Mac 本地模型固定任务、上下文与生成速度复现脚本)
@@ -8429,6 +8664,195 @@ fi
 
 ```
 
+### bench-edge-pantherlake-p100-runtimes.sh (Edge Panther Lake / Ryzen AI P100 Audit & Ollama v0.40.20 / MLX v0.32.5 / llama.cpp b12870 Launcher / 边缘 Panther Lake / Ryzen AI P100 体检及 Ollama v0.40.20 / MLX v0.32.5 / llama.cpp b12870 启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/edge-panther-lake-p100-ollama-mlx-llamacpp-bench/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/edge-panther-lake-p100-ollama-mlx-llamacpp-bench/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — Edge Panther Lake / Ryzen AI P100 & Dec-2026 Runtime Launcher (Guide #73)
+set -euo pipefail
+
+MODE="edge_hw_audit"
+MODEL="qwen3.5:35b-a3b-q4_k_m"
+CTX="32768"
+PORT="11434"
+
+if [ "$MODE" = "edge_hw_audit" ]; then
+  echo "=== [1/3] CPU, NPU & Memory Channel Check (RBK-100 / MT-U325 / MIO-5380) ==="
+  lscpu 2>/dev/null | grep -E "Model name|CPU\(s\)|Thread" || sysctl -n machdep.cpu.brand_string
+  echo "=== [2/3] Checking DDR5 DIMM Speed & Sideband ECC (Linux dmidecode / edac) ==="
+  if command -v dmidecode >/dev/null 2>&1; then
+    sudo dmidecode -t memory 2>/dev/null | grep -E "Size:|Speed:|Type Detail:|Error Correction" | head -n 20 || true
+  fi
+  echo "=== [3/3] Checking Edge NPU / iGPU Device Nodes ==="
+  ls -la /dev/accel* /dev/dri/render* 2>/dev/null || echo "[INFO] No /dev/accel or /dev/dri nodes detected (macOS or headless)."
+  exit 0
+elif [ "$MODE" = "ollama_v04020" ]; then
+  echo "=== [Ollama v0.40.20 · llama-server bump & mlxrunner Engram compaction] ==="
+  export OLLAMA_HOST="127.0.0.1:$PORT"
+  export OLLAMA_FLASH_ATTENTION=1
+  export OLLAMA_KV_CACHE_TYPE=q8_0
+  export OLLAMA_NUM_CTX="$CTX"
+  ollama --version
+  exec ollama serve
+elif [ "$MODE" = "mlx_v0325_sdpa" ]; then
+  echo "=== [MLX v0.32.5 · Vector SDPA D256/D512 & Pre-M5 Metal Memory Check] ==="
+  python3 -c "import mlx.core as mx; print('MLX version:', mx.__version__, '| Default device:', mx.default_device())"
+  exec python3 -m mlx_lm.server --model "$MODEL" --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "llamacpp_b12870" ]; then
+  echo "=== [llama.cpp b12870 · Hexagon HMX F8_E4M3 / ALiBi non-FA fix / Q8_0 KV] ==="
+  llama-server --version 2>&1 || true
+  exec llama-server -m "$MODEL" \
+    -ngl 99 -fa on \
+    --cache-type-k q8_0 --cache-type-v q8_0 \
+    -c "$CTX" --host 127.0.0.1 --port "$PORT"
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### audit-spark-a395-and-fleet-telemetry.sh (Surface RTX Spark / ASRock AI BOX-A395 Sovereign Inference & Telemetry Isolation Audit / Surface RTX Spark Dev Box / 华擎 AI BOX-A395 主权离线推理与遥测隔离审计脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/rtx-spark-a395-sovereign-telemetry-audit/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/rtx-spark-a395-sovereign-telemetry-audit/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — Surface RTX Spark / ASRock AI BOX-A395 Sovereign Audit (Guide #74)
+set -euo pipefail
+
+MODE="telemetry_audit"
+MODEL="/opt/models/Tess-4.5-26B-A3B-Q4_K_M.gguf"
+CTX="65536"
+PORT="8000"
+
+if [ "$MODE" = "telemetry_audit" ]; then
+  echo "=== [1/3] Checking Outbound Telemetry / Fleet Daemons ==="
+  ps aux | grep -iE "nvidia-fleet|telemetry|dcgm|nvsm" | grep -v grep || echo "[OK] No active Fleet Intelligence or DCGM telemetry daemon."
+  echo "=== [2/3] Checking Offline Env Flags (HF_HUB_OFFLINE / DO_NOT_TRACK) ==="
+  echo "HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0} | DO_NOT_TRACK=${DO_NOT_TRACK:-0} | OLLAMA_NO_TELEMETRY=${OLLAMA_NO_TELEMETRY:-0}"
+  echo "=== [3/3] Checking Unified Memory & GPU Visibility ==="
+  free -h 2>/dev/null || vm_stat | head -n 8
+  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || rocm-smi --showmeminfo vram 2>/dev/null || true
+  exit 0
+elif [ "$MODE" = "spark_gb10_vllm" ]; then
+  echo "=== [Surface RTX Spark Dev Box · GB10 128GB LPDDR5X-9400 · 300 GB/s] ==="
+  export HF_HUB_OFFLINE=1
+  export DO_NOT_TRACK=1
+  export VLLM_NO_USAGE_STATS=1
+  exec vllm serve "$MODEL" \
+    --gpu-memory-utilization 0.88 \
+    --max-model-len "$CTX" \
+    --kv-cache-dtype fp8 \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "a395_strix_llamacpp" ]; then
+  echo "=== [ASRock AI BOX-A395 · Ryzen AI Max+ 395 128GB LPDDR5X-8000 · 256 GB/s] ==="
+  export HF_HUB_OFFLINE=1
+  export DO_NOT_TRACK=1
+  exec llama-server -m "$MODEL" \
+    -ngl 99 -fa on \
+    --cache-type-k q8_0 --cache-type-v q8_0 \
+    -c "$CTX" --host 127.0.0.1 --port "$PORT"
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### run-amazon-ergo-vllm-sglang-dspark.sh (Amazon Ergo (1.1T-A55B MXFP4) Day-0 vLLM DeepGEMM + DSpark / SGLang & Bedrock Probe / Amazon Ergo（1.1T-A55B MXFP4）Day-0 vLLM DeepGEMM + DSpark / SGLang 与 Bedrock 压测脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/amazon-ergo-vllm-sglang-dspark-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/amazon-ergo-vllm-sglang-dspark-launcher/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — Amazon Ergo (1.1T-A55B MXFP4) vLLM DSpark / SGLang Launcher (Guide #75)
+set -euo pipefail
+
+MODE="vllm_ergo_dspark"
+MODEL="Amazon-FMR/Ergo"
+DRAFT="Amazon-FMR/Ergo-dspark"
+TP="8"
+CTX="262144"
+PORT="8000"
+
+if [ "$MODE" = "vllm_ergo_dspark" ]; then
+  echo "=== [vLLM Day-0 Amazon Ergo MXFP4 (~626GB) + 5-Layer DSpark Speculator] ==="
+  echo "Tip: Official container image: vllm/vllm-openai:amazon-fmr-ergo"
+  exec vllm serve "$MODEL" \
+    --tensor-parallel-size "$TP" \
+    --enable-expert-parallel \
+    --max-model-len "$CTX" \
+    --kv-cache-dtype fp8 \
+    --speculative-config "{\"model\":\"$DRAFT\",\"num_speculative_tokens\":5}" \
+    --gpu-memory-utilization 0.90 \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "sglang_ergo_tp8" ]; then
+  echo "=== [SGLang Day-0 Amazon Ergo 1.1T-A55B · 1M Context SWA-512 + NoPE] ==="
+  exec python3 -m sglang.launch_server \
+    --model-path "$MODEL" \
+    --tp "$TP" \
+    --context-length "$CTX" \
+    --kv-cache-dtype fp8_e4m3 \
+    --mem-fraction-static 0.88 \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "bedrock_ergo_bench" ]; then
+  echo "=== [AWS Bedrock Trainium3 (>400 tok/s) / Trainium3SR Turbo (up to 2,200 tok/s) Probe] ==="
+  echo "Pricing reference (Standard Trainium3): \$1.00 / 1M input (\$0.03 cached) | \$3.00 / 1M output"
+  aws bedrock-runtime converse \
+    --model-id amazon.ergo-v1:0 \
+    --messages '[{"role":"user","content":[{"text":"Write a concise Rust ring buffer with zero unsafe blocks."}]}]' \
+    --inference-config '{"maxTokens":512,"temperature":0.2}' \
+    --query '{outputTokens:usage.outputTokens,latencyMs:metrics.latencyMs}'
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### run-hx470-granite-docling-v2-gaiacpp.sh (Ryzen AI 9 HX 470 (PN55 / ER947-AI) Granite Vision 5.0-4B, Docling V2 & AMD GAIA 0.27 gaiacpp Runner / Ryzen AI 9 HX 470（PN55 / ER947-AI）部署 Granite Vision 5.0-4B、Docling V2 与 AMD GAIA 0.27 gaiacpp 脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/hx470-granite-docling-v2-gaiacpp-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/hx470-granite-docling-v2-gaiacpp-launcher/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — Ryzen AI 9 HX 470 (PN55 / ER947-AI) + Granite Vision 5.0 / Docling V2 + GAIA 0.27 gaiacpp (Guide #76)
+set -euo pipefail
+
+MODE="hx470_preflight"
+DOCLING_REPO="ibm-granite/granite-docling-v2-2b"
+INPUT_FILE="./sample-invoice.pdf"
+PORT="8000"
+
+if [ "$MODE" = "hx470_preflight" ]; then
+  echo "=== [1/3] CPU & DDR5-5600 Memory Check (PN55 up to 96GB / ER947-AI up to 128GB) ==="
+  lscpu 2>/dev/null | grep -E "Model name|CPU\(s\):" || sysctl -n machdep.cpu.brand_string
+  free -h 2>/dev/null || vm_stat | head -n 6
+  echo "=== [2/3] XDNA 2 NPU (55 TOPS) & Radeon 890M (RDNA 3.5) Visibility ==="
+  ls -l /dev/accel/accel* /dev/kfd 2>/dev/null || echo "Note: Ensure Linux amdxdna + ROCm drivers are loaded."
+  echo "=== [3/3] AMD GAIA 0.27 gaiacpp Binary Size Check (~11-18.6 MB vs 412 MB gaiapy) ==="
+  command -v gaiacpp >/dev/null && ls -lh "$(command -v gaiacpp)" || echo "gaiacpp not in PATH (install AMD GAIA v0.27+)"
+  exit 0
+elif [ "$MODE" = "docling_v2_ocr" ]; then
+  echo "=== [IBM Granite Docling V2 ($DOCLING_REPO) End-to-End DocLang Conversion] ==="
+  docling --pipeline vlm --vlm-model "$DOCLING_REPO" --to md "$INPUT_FILE"
+elif [ "$MODE" = "granite_vision5_vllm" ]; then
+  echo "=== [IBM Granite Vision 5.0-4B (Apache 2.0) Multi-Panel Chart & Table VLM] ==="
+  exec vllm serve ibm-granite/granite-vision-5.0-4b \
+    --max-model-len 16384 \
+    --limit-mm-per-prompt '{"image":4}' \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "gaiacpp_agent" ]; then
+  echo "=== [AMD GAIA 0.27 gaiacpp Native C++ MCP Agent (with #6008 GPU/CPU fallback guard)] ==="
+  # Known GAIA v0.27.0 issue #6008: certain NPU profiles return empty chat replies; use gpu/cpu profile until patched.
+  export GAIA_EXECUTION_PROFILE="${GAIA_EXECUTION_PROFILE:-gpu}"
+  exec gaiacpp chat --profile "$GAIA_EXECUTION_PROFILE" --skills office-docs,report-from-sources,log-triage
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
 ## Local LLM Hardware Usable Limits & Model Presets Reference
 
 - **Apple Silicon Mac (16GB Unified)** (Apple Silicon Mac（16GB 统一内存）): Total Memory 16 GB | Safe Usable Ceiling: **11.5 GB** | Bandwidth: 120 GB/s — macOS reserves ~4.5GB for OS & WindowServer; exceeding ~11.5GB triggers SSD swap and severe slowdown.
@@ -8540,6 +8964,14 @@ fi
 - **Axelera AX8 4U Air-Cooled Inference Server (8x Titania SiP · 1TB LPDDR6 · 19.6 TB/s · 20 PFLOPS FP8)** (Axelera AX8 4U 风冷推理服务器（8× Titania SiP · 1TB LPDDR6 · 19.6 TB/s · 5–6 kW 标准机柜）): Total Memory 1024 GB | Safe Usable Ceiling: **944 GB** | Bandwidth: 19600 GB/s — Standard 4U air-cooled chassis packing 8x Titania SiPs (1 TB LPDDR6, 19.6 TB/s aggregate bandwidth, 5–6 kW typical rack power, Q3 2027 mass production): fits frontier 280B–1T MoEs in FP8/Q8_0 inside existing 15kW–30kW air-cooled data centers.
 - **iBUYPOWER Pro AMD AI Halo Mini PC (Ryzen AI Max+ PRO 495 · 128GB LPDDR5X-8000 · 96GB UMA · Dual 10GbE)** (iBUYPOWER Pro AMD AI Halo 迷你工作站（Ryzen AI Max+ PRO 495 · 128GB · 96GB 显存池 · 双万兆）): Total Memory 128 GB | Safe Usable Ceiling: **96 GB** | Bandwidth: 256 GB/s — 2.8L ($3,999) Gorgon Halo workstation (16C/32T Zen 5, Radeon 8065S 40 CU + 55 TOPS NPU, 128GB LPDDR5X-8000, dual 10GbE, up to 8TB+ NVMe): holds Tess-4.5-26B-A3B at 256K–1M ctx or 120B MoE models completely offline.
 - **Minisforum M2 PRO-358H Mini PC (Core Ultra X7 358H · Arc B390 Xe3 · 180 TOPS · 32GB LPDDR5X · 24TB NVMe)** (铭凡 Minisforum M2 PRO-358H（酷睿 Ultra X7 358H · Arc B390 12-Xe3 · 180 TOPS · 32GB · 3 槽 24TB NVMe）): Total Memory 32 GB | Safe Usable Ceiling: **26 GB** | Bandwidth: 119 GB/s — 1.81L Panther Lake (Intel 18A) mini workstation (~$1,600–$1,700, Arc B390 122 TOPS + 50 TOPS NPU = 180 TOPS, 32GB LPDDR5X-7467, 3x M.2 up to 24TB, 10GbE + 2.5GbE, 3x USB4): runs 26B–30B-A3B MoEs (Namazu Small / Tess-4.5) in Q4_K_M with strict Q8_0 KV sizing.
+- **ASRock Industrial RBK-100 Robotics-in-a-Box (Core Ultra X7 358H · 180 TOPS · 64GB DDR5-5600)** (华擎工业 ASRock RBK-100 具身 AI 开发箱（酷睿 Ultra X7 358H · 180 TOPS · 64GB DDR5-5600）): Total Memory 64 GB | Safe Usable Ceiling: **54 GB** | Bandwidth: 90 GB/s — Panther Lake NUC BOX-358H robotics station (Nov 30, 2026: Arc B390 122 TOPS + 50 TOPS NPU = 180 TOPS, 32GB/64GB DDR5-5600 SO-DIMM, dual 6-DoF arms + RGB-D): DDR5-5600 caps token generation vs LPDDR5X, so stick to <=30B-A3B MoEs for real-time VLA control.
+- **Biostar EdgeComp MT-U325 Mini PC (Core Ultra 5 325 · 90 TOPS · 128GB DDR5-7200 SO-DIMM)** (映泰 Biostar EdgeComp MT-U325（酷睿 Ultra 5 325 · 90 TOPS · 128GB DDR5-7200）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 115 GB/s — 1.7L fanless-class Panther Lake edge box (Nov 28, 2026: 25W Core Ultra 5 325, up to 90 TOPS combined, dual-channel 128GB DDR5-7200): fits 70B–120B MoEs in capacity while trading decode speed for 25W envelope and upgradable SO-DIMMs.
+- **Advantech MIO-5380 3.5" SBC (Ryzen AI Embedded P185 12C · 50 TOPS XDNA 2 · 128GB DDR5 ECC)** (研华 Advantech MIO-5380 3.5 寸工业主板（Ryzen AI Embedded P185 · 128GB DDR5 Sideband ECC）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 90 GB/s — 3.5" industrial SBC shipping late Nov 2026 (AMD Ryzen AI Embedded P100 up to 12C P185, 50 TOPS XDNA 2 NPU / ~80 TOPS total, dual-channel 128GB DDR5-5600 with Sideband ECC): built for 24/7 factory & medical edge inference.
+- **Microsoft Surface RTX Spark Dev Box / ASRock AI BOX-A395 (128GB LPDDR5X · 300/256 GB/s)** (微软 Surface RTX Spark Dev Box / 华擎 AI BOX-A395（128GB LPDDR5X · 300/256 GB/s）): Total Memory 128 GB | Safe Usable Ceiling: **112 GB** | Bandwidth: 300 GB/s — 128GB unified-memory sovereign dev stations (Nov 2026: Surface RTX Spark GB10 $5,999 @ 300 GB/s LPDDR5X-9400 / 1,000 TOPS FP4 vs ASRock AI BOX-A395 Strix Halo @ 256 GB/s LPDDR5X-8000 / 126 TOPS): run 70B–120B MoEs air-gapped with zero cloud telemetry.
+- **AWS Trainium3 + Trainium3SR Disaggregated SRAM Decode System (up to 2,200 tok/s Turbo)** (AWS Trainium3 + Trainium3SR 分离式 SRAM 解码系统（Turbo 模式最高 2,200 tok/s）): Total Memory 1280 GB | Safe Usable Ceiling: **1152 GB** | Bandwidth: 120000 GB/s — AWS re:Invent 2026 disaggregated inference cluster (Dec 1, 2026 limited preview): Trainium3 handles compute-bound prefill while an SRAM-rich Trainium3SR companion chip eliminates off-chip HBM bottlenecks during decode, pushing Amazon Ergo (1.1T-A55B) from >400 tok/s to up to 2,200 output tok/s.
+- **Single-Node 8× NVIDIA H200 SXM (1,128GB HBM3e · 38.4 TB/s Aggregate)** (单节点 8× NVIDIA H200 SXM（1,128GB HBM3e · 38.4 TB/s 聚合带宽）): Total Memory 1128 GB | Safe Usable Ceiling: **1024 GB** | Bandwidth: 38400 GB/s — Verified Day-0 self-hosting target for Amazon Ergo MXFP4 (~626 GB) via vLLM DeepGEMM MegaMoE / Marlin kernels + selective FP8 KV cache + 5-layer DSpark speculative decoding with ~390 GB headroom for 1M-context KV pools.
+- **ASUS ExpertCenter PN55 (0.6L · Ryzen AI 9 HX 470 · 55 TOPS NPU · 96GB DDR5-5600)** (华硕 ASUS ExpertCenter PN55（0.6L · Ryzen AI 9 HX 470 · 55 TOPS NPU · 96GB DDR5-5600）): Total Memory 96 GB | Safe Usable Ceiling: **80 GB** | Bandwidth: 89.6 GB/s — Ultra-compact 0.6L MIL-STD-810H mini-PC (Nov 27, 2026: 12C/24T Ryzen AI 9 HX 470, Radeon 890M 16-CU, 55 TOPS XDNA 2 NPU / 86 TOPS total, dual 2.5GbE, Wi-Fi 7, 2x SO-DIMM up to 96GB): ideal for always-on Granite Vision 5.0-4B, Docling V2-2B, and 30B-A3B MoEs.
+- **MINIX Elite ER947-AI (1.1L Vapor Chamber · Ryzen AI 9 HX 470 · 65W · 128GB DDR5-5600)** (MINIX Elite ER947-AI（1.1L 均热板 65W · Ryzen AI 9 HX 470 · 55 TOPS NPU · 128GB DDR5）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 89.6 GB/s — 1.1L dual-fan vapor-chamber Copilot+ mini-PC (Dec 1, 2026: Ryzen AI 9 HX 470 tuned to 65W BIOS TDP, 55 TOPS XDNA 2 NPU / 86 TOPS total, dual USB4, dual 2.5GbE, up to 128GB DDR5-5600): runs concurrent Granite Docling V2 OCR + AMD GAIA 0.27 gaiacpp agent loops without thermal throttling.
 
 - **Qwen2.5-1.5B-Instruct** (1.54B params, 28 layers, 2 KV heads): Ultra-low-power Raspberry Pi 5 voice loop & sub-100ms IDE FIM tab autocomplete (树莓派 5 极速离线语音对答、低配设备毫秒级 IDE 行间代码补全)
 - **Qwen2.5-3B-Instruct** (3.09B params, 36 layers, 2 KV heads): Edge devices, Raspberry Pi 5 (8GB), ultra-fast RSS/tag classification (边缘设备、树莓派 5 (8GB)、超低延迟 RSS 分类与轻量提取)
@@ -8608,6 +9040,9 @@ fi
 - **Baidu ERNIE 5.5 Flash (280B-A14B · Hybrid HCA + MLA-DSA · 1M Ctx · ECHO/DSpark Speculative)** (280B params, 16 layers, 2 KV heads): 280B total / 14B active frontier MoE with Heavily Compressed Attention (HCA) + MLA-DSA, 1M context, Multi-Router Latent MoE & ECHO/DSpark speculative decoding (Q4_K_M ~174.9 GB): runs on 256GB–512GB Mac Studio, ASUS ET900N G3 GB300, or dual Acer Veriton GN100 (280B 总参 / 仅 14B 激活的超稀疏旗舰 MoE（Hybrid HCA 极度压缩注意力 + MLA-DSA + Multi-Router Latent MoE + ECHO/DSpark 投机解码，原生 1M 上下文，Q4_K_M 约 174.9 GB）：适配 256GB–512GB Mac Studio、ASUS ET900N G3 GB300 或双机 Veriton GN100)
 - **Sakana Namazu Small (30B-A3B · Hybrid Mamba-2 + Transformer MoE · 1M Base Ctx · Search & Long-Doc Reasoning)** (30B params, 8 layers, 2 KV heads): Sakana AI reasoning MoE built on Nemotron 3 Nano (30B total / 3B active, hybrid Mamba-2 + attention, 1M base ctx, BrowseComp 73.5 & LLM-jp LongBench 86.0): runs at Q4_K_M (~18.7 GB) on 24GB–32GB GPUs, Minisforum M2 PRO-358H (32GB), or iBUYPOWER AI Halo (128GB) (Sakana AI 基于 Nemotron 3 Nano 底座深度后训练的推理 MoE（总参 30B / 仅 3B 激活，Mamba-2 + 注意力混合骨架，BrowseComp 73.5、LongBench 86.0）：Q4_K_M 约 18.7 GB，可流畅装入 24GB–32GB 独显、铭凡 M2 PRO-358H（32GB）或 iBUYPOWER AI Halo（128GB）)
 - **Continuity Research Tess-4.5-26B-A3B (26.4B-A3.4B · 48-Pass Looped Coding MoE · 1M Ctx · Apache 2.0)** (26.4B params, 48 layers, 8 KV heads): Apache-2.0 agentic-coding looped MoE tuned from Inkling 2 Mini (26.4B total / 3.4B active, 24 physical layers looping middle 12 layers 3x = 48 logical KV passes, 82.4% SWE-Bench Pro v2 Hard, 1M ctx, ~17.6 GB NVFP4 GGUF): fits 24GB–32GB GPUs/Macs & 128GB AI Halo (Apache 2.0 开源代码智能体循环 MoE（基于 Inkling 2 Mini 微调，总参 26.4B / 激活 3.4B，24 物理层中段循环 3 次 = 48 逻辑 KV 层，SWE-Bench Pro v2 Hard 达 82.4%，原生 1M 上下文，NVFP4 GGUF 约 17.6 GB）：适配 24GB–32GB 独显/Mac 与 128GB AI Halo)
+- **Amazon Ergo (1.1T Total · 55B Active · 256 Experts + 1 Shared · 1M Ctx · DSpark)** (1100B params, 16 layers, 8 KV heads): AWS re:Invent 2026 frontier open-weight coding & agentic MoE (1.1T total / 55B active, 64 layers with 3:1 SWA-512 + 16 global NoPE layers, 1M input / 128K output, MXFP4 ~626 GB, MXFP8 ~1.17 TB, BF16 ~2.22 TB + 5-layer DSpark speculator): runs on single-node 8x H200 (1,128GB) or GB200/GB300 (AWS re:Invent 2026 发布的万亿级开源权重编程与智能体 MoE（总参 1.1T / 激活 55B，64 层含 3:1 滑窗 SWA-512 + 16 层全局 NoPE，1M 输入 / 128K 输出，MXFP4 约 626 GB，内置 5 层 DSpark 投机解码器）：单节点 8× H200（1,128GB）或 GB200/GB300 即可自托管)
+- **IBM Granite Vision 5.0-4B (Apache 2.0 · Multi-Panel Chart & Document VLM)** (4B params, 32 layers, 8 KV heads): Apache-2.0 4B visual document VLM (Nov 30, 2026: multi-panel charts, multilingual KVP extraction, HTML/OTSL table output): fits effortlessly on 0.6L–1.1L Ryzen AI 9 HX 470 mini-PCs (PN55 / ER947-AI), 8GB GPUs, or Apple Silicon (Apache 2.0 4B 视觉文档理解大模型（2026 年 11 月 30 日发布：支持多子图图表解析、多语种键值对提取与 HTML/OTSL 表格输出）：在 0.6L–1.1L Ryzen AI 9 HX 470 迷你主机（PN55 / ER947-AI）或 8GB 显卡上轻松常驻)
+- **IBM Granite Docling V2-2B (2.48B · Apache 2.0 · End-to-End DocLang OCR)** (2.48B params, 28 layers, 4 KV heads): Apache-2.0 end-to-end page-to-DocLang converter (2.48B: 468M vision encoder + Granite text decoder; companion 500M / 0.54B variant for ultra-high throughput): preserves layout, reading order, formulas & tables on vLLM / MLX-VLM / docling (Apache 2.0 端到端文档转 DocLang 模型（2.48B：468M 视觉编码器 + Granite 解码器，另有 500M 高吞吐版本）：完整保留版面、阅读顺序、公式与表格，原生支持 vLLM / MLX-VLM / docling)
 
 ## Interactive Troubleshooter Root Causes & Verified Solutions
 
