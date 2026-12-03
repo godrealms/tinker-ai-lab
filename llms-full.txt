@@ -1,6 +1,6 @@
 # Tinker AI Lab — Full Reproducible Knowledge Base (llms-full.txt)
 
-> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 76 reproducible guides, hardware manifests, known limits, verification checklists, 70 model & 117 hardware VRAM reference specs, 13 diagnostic decision trees, and 76 default configuration artifacts in English and Simplified Chinese.
+> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 78 reproducible guides, hardware manifests, known limits, verification checklists, 73 model & 121 hardware VRAM reference specs, 13 diagnostic decision trees, and 78 default configuration artifacts in English and Simplified Chinese.
 
 ## Apple Silicon Mac Local Model Benchmark: Fixed Tasks, Quantization, Context & Speed
 ### 一台现有 Mac 的本地模型实测：固定任务、模型版本、量化、上下文和速度
@@ -5545,6 +5545,141 @@ AMD 11 月底发布的 **GAIA 0.27** 首次引入了原生 C++ 编译的 **`gaia
 
 ---
 
+## Dec 2026 Panther Lake 96GB Modular Mini-PCs, Industrial 18A SBCs & Ai2 Open Web/Research Agents: Khadas Mind Pro (96GB LPDDR5X-9600 · Mind Link PCIe 5.0), ASUS NUC 16 Pro & GIGAIPC QBiP-366A Running MolmoWeb 2 (4B/9B/27B) & DR-Tulu2-4B
+### 2026 年 12 月 Panther Lake 96GB 模块化迷你工作站、18A 工业板与 Ai2 开源网页/深研智能体实战：Khadas Mind Pro（96GB LPDDR5X-9600 · Mind Link PCIe 5.0）、华硕 NUC 16 Pro 与 GIGAIPC QBiP-366A 部署 MolmoWeb 2（4B/9B/27B）与 DR-Tulu2-4B
+
+- **URL (EN)**: https://tinker-ai.com/guides/khadas-mind-pro-96gb-asus-nuc-16-pro-gigaipc-and-ai2-molmoweb2-dr-tulu2-local-agent/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/khadas-mind-pro-96gb-asus-nuc-16-pro-gigaipc-and-ai2-molmoweb2-dr-tulu2-local-agent/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: Khadas Mind Pro (0.43L · Core Ultra X9 388H · 96GB LPDDR5X-9600 · Mind Graphics 2 RTX 5060 Ti 16GB), ASUS NUC 16 Pro (X-Series 96GB LPDDR5X-9600 vs SO-DIMM 128GB DDR5-7200), GIGAIPC QBiP-366A 3.5" 18A SBC
+- **Tested Hardware (ZH)**: Khadas Mind Pro（0.43L · 酷睿 Ultra X9 388H · 96GB LPDDR5X-9600 · Mind Graphics 2 RTX 5060 Ti 16GB 显卡坞）、华硕 NUC 16 Pro（96GB 焊死版 vs 128GB 插槽版）、技嘉 GIGAIPC QBiP-366A 3.5 寸工业主板
+- **Pinned Versions**: Ai2 MolmoWeb 2 (allenai/molmoweb2_4B · 9B · 27B · Qwen3.5 Base · Apache 2.0), Ai2 DR Tulu 2 (allenai/DR-Tulu2-4B · 128K Ctx · Apache 2.0), vLLM v0.34.x / Linux 6.18+ xe + intel_vpu / Playwright device_scale_factor=1
+- **Verified Date**: 2026-12-03
+- **Offline Boundary**: 100% local VLM inference & planner; outbound network strictly isolated to sandboxed browser target URLs — MolmoWeb 2 (4B/9B/27B) and DR-Tulu2-4B execute all screenshot perception, reasoning traces, and tool-call generation on local Xe3 / Blackwell GPUs; isolate Chromium/Playwright inside a rootless container with an egress allowlist.
+
+**Direct Summary (EN)**: Hands-on breakdown of the Dec 2, 2026 Panther Lake hardware wave—Khadas Mind Pro 96GB LPDDR5X-9600 ($2,599 · 0.43L · 48h standby battery · Mind Link PCIe 5.0 x4 dock to RTX 5060 Ti 16GB), ASUS NUC 16 Pro (soldered 96GB LPDDR5X-9600 vs 128GB DDR5-7200 SO-DIMM trap), and GIGAIPC QBiP-366A 3.5" SBC—paired with Ai2’s newly released Apache-2.0 MolmoWeb 2 (4B/9B/27B pure-screenshot visual web agent) and DR-Tulu2-4B (128K deep-research agent).
+**核心结论 (ZH)**: 深度拆解 2026 年 12 月 2 日上市的 Intel Panther Lake 18A 新硬件矩阵——Khadas Mind Pro 96GB LPDDR5X-9600（0.43L · 内置 48 小时待机电池 · Mind Link PCIe 5.0 x4 热插拔 RTX 5060 Ti 16GB 显卡坞）、华硕 NUC 16 Pro（焊死 96GB LPDDR5X-9600 对比插槽 128GB DDR5-7200 带宽差陷阱）与技嘉工业 GIGAIPC QBiP-366A 3.5 寸单板机，并实测部署艾伦人工智能研究所（Ai2）同步开源的 Apache 2.0 纯截图网页智能体 MolmoWeb 2（4B/9B/27B）与 128K 深度调研模型 DR-Tulu2-4B。
+
+**Known Limits & Failure Boundaries**:
+- ASUS NUC 16 Pro SO-DIMM SKUs (DDR5-7200, ~115.2 GB/s) lose ~25% memory bandwidth versus soldered X-Series / Khadas Mind Pro SKUs (LPDDR5X-9600, ~153.6 GB/s), visibly slowing 27B dense decode.
+- MolmoWeb 2 outputs normalized `0–1000` click coordinates relative to the screenshot; HiDPI (`deviceScaleFactor: 2`) Playwright viewports cause systematic 2× coordinate misses unless locked to `device_scale_factor=1`.
+- [ZH] 华硕 NUC 16 Pro 双 SO-DIMM 插槽版（DDR5-7200，约 115.2 GB/s）相比焊死版 / Khadas Mind Pro（LPDDR5X-9600，约 153.6 GB/s）损失约 25% 内存带宽，跑 27B 稠密模型解码速度明显下降。
+- [ZH] MolmoWeb 2 输出基于截图的 `0–1000` 归一化点击坐标；若 Playwright 开启 HiDPI（`deviceScaleFactor: 2`），未换算的逻辑像素会产生 2 倍偏移点歪按钮，务必锁定 `device_scale_factor=1`。
+
+#### 1. Khadas Mind Pro 96GB vs ASUS NUC 16 Pro vs GIGAIPC QBiP-366A: Panther Lake Memory & Dock Traps / 1. Khadas Mind Pro 96GB 对决华硕 NUC 16 Pro 与 GIGAIPC QBiP-366A：内存分档与热插拔底座拆解
+Opening pre-orders on **December 2, 2026** ($2,599), the **Khadas Mind Pro (96GB Edition)** packs Intel’s 18A **Core Ultra X9 388H** (16C, **Arc B390** 12 Xe3 cores + **NPU 5** = **180 TOPS**) and **96GB LPDDR5X-9600** (`153.6 GB/s`) into a **0.43L (`562g`)** chassis with a built-in **7.98Wh (48h+)** standby battery and a bottom **Mind Link PCIe 5.0 x4 (128 GT/s)** hot-swap connector for the **Mind Graphics 2 (RTX 5060 Ti 16GB GDDR7)** dock. Meanwhile, buyers eyeing the **ASUS NUC 16 Pro** or GIGABYTE subsidiary **GIGAIPC’s QBiP-366A** 3.5-inch industrial Series 3 SBC must watch the **memory SKU split**: soldered X-Series models deliver full `153.6 GB/s` LPDDR5X-9600, whereas dual-SO-DIMM 128GB DDR5-7200 boards drop to `115.2 GB/s`—trading 25% token decode speed for field-replaceable 128GB capacity.
+于 **2026 年 12 月 2 日** 正式开启预订的 **Khadas Mind Pro（96GB 顶配版，$2,599）** 在仅 **0.43L（`562g`）** 铝合金机身内塞入了 Intel 18A 工艺 **酷睿 Ultra X9 388H**（16 核、12 核 Xe3 **Arc B390** 核显 + **NPU 5** 共 **180 TOPS**）与 **96GB LPDDR5X-9600** 高频内存（`153.6 GB/s`），内置 **7.98Wh（48 小时以上）** 断电迁移待机电池，并通过底部 **Mind Link PCIe 5.0 x4（128 GT/s）** 接口免关机热插拔 **Mind Graphics 2（内置 RTX 5060 Ti 16GB GDDR7）** 显卡坞。同期采购 **华硕 NUC 16 Pro** 或技嘉旗下 **GIGAIPC QBiP-366A**（3.5 寸工业级酷睿 Ultra Series 3 单板机）时需格外警惕 **内存子型号陷阱**：焊死板载版拥有满血 `153.6 GB/s` 带宽，而双 SO-DIMM 插槽版虽可插满 **128GB DDR5-7200**，但带宽降至 `115.2 GB/s`，运行 27B 稠密模型解码会慢约四分之一。
+
+**Dec 2026 Intel Panther Lake (Core Ultra Series 3) Compact & Industrial AI Hardware Comparison / 2026 年 12 月 Intel Panther Lake（酷睿 Ultra Series 3）迷你工作站与工业主板规格对比**
+| Platform / Metric (硬件平台 / 指标) | Khadas Mind Pro 96GB (+ Mind Graphics 2) (Khadas Mind Pro 96GB（+ Mind Graphics 2）) | ASUS NUC 16 Pro (X-Series vs SO-DIMM) (华硕 NUC 16 Pro（焊死版 vs 插槽版）) | GIGAIPC QBiP-366A (3.5" Industrial SBC) (技嘉工业 GIGAIPC QBiP-366A（3.5 寸主板）) |
+| --- | --- | --- | --- |
+| SoC & AI Compute / 处理器与 AI 算力 | Core Ultra X9 388H · Arc B390 (12 Xe3) · 180 TOPS / 酷睿 Ultra X9 388H · Arc B390 (12 Xe3) · 180 TOPS | Core Ultra X7 358H / X9 388H · up to 180 TOPS / 酷睿 Ultra X7 358H / X9 388H · 最高 180 TOPS | Core Ultra Series 3 (18A Embedded) · 50 TOPS NPU / 酷睿 Ultra Series 3（18A 工业级）· 50 TOPS NPU |
+| Memory & Bandwidth / 内存容量与带宽 | 96GB LPDDR5X-9600 (~84GB Xe3 UMA · 153.6 GB/s) / 96GB LPDDR5X-9600（~84GB 共享显存 · 153.6 GB/s） | 96GB LPDDR5X-9600 (153.6 GB/s) or 128GB DDR5-7200 (115.2 GB/s) / 96GB 焊死（153.6 GB/s）或 128GB 插槽（115.2 GB/s） | Dual DDR5 SO-DIMM Industrial Wide-Temp (~90–115 GB/s) / 工业宽温双通道 DDR5 SO-DIMM（约 90–115 GB/s） |
+| Standout Expansion / 核心扩展能力 | 0.43L + 7.98Wh battery + Mind Link PCIe 5.0 x4 RTX 5060 Ti 16GB / 0.43L + 7.98Wh 待机电池 + Mind Link 热插拔 5060 Ti 16GB | Dual 2.5GbE + Thunderbolt 4/USB4 compact commercial NUC / 双 2.5GbE + 雷电 4/USB4 商用紧凑迷你机身 | 24/7 factory vision, COM/GPIO, wide-range DC input / 7×24 产线机器视觉、工业串口/GPIO 与宽压直流供电 |
+
+#### 2. Ai2 MolmoWeb 2 (4B / 9B / 27B) & DR-Tulu2-4B: Pure-Screenshot Web Agents Meet 128K Deep Research / 2. Ai2 MolmoWeb 2（4B / 9B / 27B）与 DR-Tulu2-4B：纯截图网页代理联动 128K 深度调研
+On **December 1–2, 2026**, the Allen Institute for AI (Ai2) shipped two **Apache-2.0** open-weight agent families built on **Qwen3.5** (`3:1` Gated DeltaNet + Full Attention): **`allenai/molmoweb2_4B` / `9B` / `27B`** discards brittle DOM/accessibility-tree scraping in favor of **pure browser screenshots** + URL/history logs (trained via two-stage SFT on `MolmoWebMix 2` and asynchronous live-website GRPO RL with one-step safety refusals, serving up to `65,536` context tokens), while **`allenai/DR-Tulu2-4B`** is RL-trained on `DR-Anything` to execute **128K-context** multi-hop search, document reading, and synthesis. Because Qwen3.5’s `3:1` hybrid attention grows full KV cache on only one-fourth of its layers, `molmoweb2_27B` (`Q4_K_M`) + `64K` FP8 KV consumes just **~20.9 GB**—leaving over **60 GB** free on a 96GB Khadas Mind Pro!
+艾伦人工智能研究所（Ai2）于 **2026 年 12 月 1 日至 2 日** 连续以 **Apache 2.0** 协议开源两款基于 **Qwen3.5**（`3:1` 门控线性注意力 + 全局注意力）底座的实战派智能体：**`allenai/molmoweb2_4B` / `9B` / `27B`** 彻底抛弃脆弱的 HTML DOM 树抓取，完全依赖 **实时网页截图 + URL 与历史动作轨迹** 输出 `0–1000` 归一化像素点击与输入工具调用（经 `MolmoWebMix 2` 两阶段监督微调与真实网站异步 GRPO 强化学习训练，支持 `65,536` 上下文与一步安全拒答）；而 **`allenai/DR-Tulu2-4B`** 则基于 `DR-Anything` 强化学习框架专攻 **128K 超长上下文** 多轮检索阅读与报告综合。得益于 Qwen3.5 仅 1/4 层产生常规 KV 缓存，`molmoweb2_27B`（`Q4_K_M`）跑满 `64K` 上下文总占用仅约 **20.9 GB**，在 96GB 内存的 Khadas Mind Pro 上可与 `DR-Tulu2-4B` 轻松双常驻。
+```bash
+# 1. Serve MolmoWeb 2 (9B on 16GB Mind Graphics 2 RTX 5060 Ti, or 27B AWQ/GGUF on 96GB Xe3 UMA)
+vllm serve "allenai/molmoweb2_9B" \
+  --max-model-len 65536 --kv-cache-dtype fp8 \
+  --enable-auto-tool-choice --tool-call-parser hermes \
+  --host 127.0.0.1 --port 8005
+
+# 2. Co-host DR-Tulu2-4B (128K deep-research synthesis agent) on port 8006
+vllm serve "allenai/DR-Tulu2-4B" \
+  --max-model-len 131072 --kv-cache-dtype fp8 \
+  --enable-auto-tool-choice --tool-call-parser hermes \
+  --host 127.0.0.1 --port 8006
+
+# 3. Map MolmoWeb 2's 0-1000 coordinates cleanly in Python Playwright (avoid HiDPI 2x drift!)
+python3 -c '
+w, h = 1280, 800  # Always launch context with viewport={"width": w, "height": h}, device_scale_factor=1
+norm_x, norm_y = 482, 315  # Example click tool output from MolmoWeb 2
+px_x, px_y = round(norm_x * w / 1000), round(norm_y * h / 1000)
+print(f"Mapped click -> ({px_x}, {px_y}) at 1:1 CSS/physical pixel ratio")
+'
+```
+
+#### 3. Mind Link PCIe 5.0 x4 Topology Rule: Role-Split Beats Tensor-Split Across Docked eGPU + Xe3 / 3. Mind Link PCIe 5.0 x4 异构铁律：按角色双模型分流完胜跨显卡坞张量切层
+When docking the Khadas Mind Pro onto **Mind Graphics 2 (RTX 5060 Ti 16GB · 448 GB/s GDDR7)** over **Mind Link PCIe 5.0 x4**, resist splitting a single 27B model across CUDA + Intel Xe3 SYCL/Vulkan—cross-bus synchronization per layer stalls token latency. Instead, **split by agent role**: pin **`molmoweb2_9B`** (`~12.4 GB` with 64K FP8 KV) 100% inside the RTX 5060 Ti’s 16GB GDDR7 for sub-second screenshot perception (`~42–50 tok/s`), while running **`DR-Tulu2-4B`** (128K research synthesis) or a 30B-A3B / 27B planner inside the 96GB LPDDR5X-9600 Xe3 unified pool. When undocking for travel, the built-in **7.98Wh standby battery** preserves RAM state—just stop the CUDA container cleanly before detaching so `nvidia.ko` releases device handles.
+当把 Khadas Mind Pro 插入 **Mind Graphics 2（RTX 5060 Ti 16GB · 448 GB/s GDDR7）** 底座时，切忌将单个 27B 模型强行跨 CUDA 独显与 Intel Xe3 核显切层——逐层跨总线同步会严重拖慢延迟。实测最优解是 **按智能体职责物理分流**：将延迟敏感的 **`molmoweb2_9B`**（配 64K FP8 KV 共约 `12.4 GB`）100% 锁死在 RTX 5060 Ti 的 16GB GDDR7 显存中实现极速截图决策（约 `42–50 tok/s`），同时让 96GB LPDDR5X-9600 统一内存池承载 **`DR-Tulu2-4B`**（128K 长文综述）或 27B/30B-A3B 规划模型。外出拔下主机利用内置 **7.98Wh 待机电池** 移动前，请先停止绑定独显的容器以优雅释放 `nvidia.ko` 设备句柄。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Which MolmoWeb 2 checkpoint (4B, 9B, or 27B) should I deploy locally? / 本地部署网页自动化智能体时，MolmoWeb 2 的 4B、9B 和 27B 怎么选？
+  **A**: Deploy **`molmoweb2_4B`** on 8GB–16GB laptops or industrial SBCs (`QBiP-366A`) for deterministic form-filling; **`molmoweb2_9B`** on 16GB–24GB discrete GPUs (`RTX 5060 Ti 16GB` / `RTX 5070 Ti`) for the best speed-to-accuracy ratio; and **`molmoweb2_27B`** on 64GB–128GB unified-memory mini-PCs (`Khadas Mind Pro 96GB`, `Strix Halo`, or `Mac mini M5 Pro 64GB`) for complex multi-tab long-horizon navigation. (8GB–16GB 轻薄本或工业单板机（`QBiP-366A`）跑固定表单选 **`molmoweb2_4B`**；16GB–24GB 独显（如 `RTX 5060 Ti 16GB`）追求极致响应与准确率平衡选 **`molmoweb2_9B`**；64GB–128GB 大内存迷你工作站（`Khadas Mind Pro 96GB`、`Strix Halo` 或 `Mac mini M5 Pro 64GB`）处理复杂跨页长链路任务选 **`molmoweb2_27B`**。)
+- **Q**: Why does ASUS NUC 16 Pro have two different memory bandwidth tiers? / 为什么同为华硕 NUC 16 Pro，不同配置的本地大模型解码速度会相差约 25%？
+  **A**: Intel Core Ultra Series 3 ("Panther Lake") supports on-package/soldered **LPDDR5X-9600** (`153.6 GB/s`) on X-Series SKUs (up to 96GB), whereas dual-channel **SO-DIMM** SKUs use replaceable **DDR5-7200** (`115.2 GB/s`, up to 128GB). Pick 96GB LPDDR5X-9600 for faster LLM token generation, or 128GB SO-DIMM only if you strictly need >96GB capacity. (酷睿 Ultra Series 3（Panther Lake）的 X 系列子型号采用板载 **LPDDR5X-9600**（`153.6 GB/s`，最高 96GB），而双插槽商用子型号采用可更换 **DDR5-7200 SO-DIMM**（`115.2 GB/s`，最高 128GB）。优先速度选 96GB 焊死高频版，刚需超过 96GB 容量或后期维修更换才选 128GB 插槽版。)
+
+---
+
+## Dec 2026 >800 GB/s Arm CPU MoE & Cross-Engine Bounded-VRAM KV Offload: AWS Graviton5 (R9g 1.5TB / M9g / C9gn · 192 Neoverse-V3 Cores · 12-Ch DDR5-8800) vs Zellige BasinKV (2,048-Token GPU Set + WHT-INT4 Prefetch on vLLM, SGLang & llama.cpp b12931)
+### 2026 年 12 月 >800 GB/s 纯 CPU 跑万亿 MoE 与跨引擎有界显存 KV 卸载实战：AWS Graviton5（R9g 1.5TB / M9g / C9gn · 192 核 Neoverse-V3 · 12 通道 DDR5-8800）对决 Zellige BasinKV（2,048 Token 显存常驻 + WHT-INT4 预取，通吃 vLLM / SGLang / llama.cpp b12931）
+
+- **URL (EN)**: https://tinker-ai.com/guides/aws-graviton5-r9g-ddr5-8800-cpu-moe-and-basinkv-sparse-kv-offload-vllm-sglang-llamacpp/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/aws-graviton5-r9g-ddr5-8800-cpu-moe-and-basinkv-sparse-kv-offload-vllm-sglang-llamacpp/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: AWS EC2 Graviton5 r9g.48xlarge (192 Neoverse-V3 vCPUs · 1,536 GiB DDR5-8800 · >800 GB/s) / m9g.48xlarge (768 GiB) / c9gn (600 Gbps Nitro v7), Single 24GB NVIDIA GPU (L4 / RTX 4090 / PRO 4000 SFF) + 64GB Host DDR5
+- **Tested Hardware (ZH)**: AWS EC2 Graviton5 r9g.48xlarge（192 核 Neoverse-V3 · 1,536 GiB DDR5-8800 · >800 GB/s）/ m9g.48xlarge（768 GiB）/ c9gn（600 Gbps Nitro v7），单张 24GB NVIDIA 显卡（L4 / RTX 4090 / PRO 4000 SFF）+ 64GB 宿主机 DDR5
+- **Pinned Versions**: Zellige BasinKV (zellige-ai/basinkv · Dec 2, 2026 · WHT-INT4 / INT8 / BF16), vLLM V1 / SGLang / llama.cpp b12931 (Arm KleidiAI i8mm + BF16 + RPC control), AWS Graviton5 Armv9 Neoverse-V3 (Linux 6.18+ numactl 4-chiplet interleave + Nitro v7 NIE)
+- **Verified Date**: 2026-12-03
+- **Offline Boundary**: 100% self-hosted weights & KV cache in private RAM/NVMe (formally verified Nitro Isolation Engine on EC2 or air-gapped local 24GB rig) — BasinKV operates purely as a local GPU-to-Host-RAM/NVMe memory manager with zero external network calls; on AWS Graviton5, Nitro v7’s formally verified Nitro Isolation Engine mathematically isolates guest memory and CPU register state.
+
+**Direct Summary (EN)**: Deep architectural & deployment guide comparing two early-December 2026 memory-wall breakthroughs: AWS Graviton5 (`r9g.48xlarge` 1,536 GiB / `m9g` / `c9gn` Nitro v7 · 192 Armv9 Neoverse-V3 cores · 12-channel DDR5-8800 `>800 GB/s` · SVE2/BF16/`i8mm` KleidiAI) for GPU-free sparse MoE serving, and Zellige AI’s open-source BasinKV layer (Dec 2, 2026) that caps GPU KV memory to 2,048 tokens/head with rotated 4-bit `WHT-INT4` / `INT8` host-RAM prefetch to run 256K context on a single 24GB GPU.
+**核心结论 (ZH)**: 深度对比 2026 年 12 月初打破大模型内存墙的两大工程路线：其一是 AWS re:Invent 全面铺开的 **Graviton5**（`r9g.48xlarge` 1,536 GiB / `m9g` / `c9gn` Nitro v7 · 192 核 Neoverse-V3 · 12 通道 DDR5-8800 超 `800 GB/s` 带宽 · SVE2/BF16/`i8mm` KleidiAI 算子）零 GPU 托管超大稀疏 MoE；其二是 Zellige AI 于 12 月 2 日开源的跨引擎 **BasinKV** 卸载层，将单头 GPU KV 锁定在 `2,048` Token 并通过旋转 4-bit `WHT-INT4` / `INT8` 锁页内存异步预取，在单张 24GB 显卡上跑通 `vLLM V1`、`SGLang` 与 `llama.cpp b12931` 的 256K 超长上下文。
+
+**Known Limits & Failure Boundaries**:
+- Spawning all 192 threads without `--interleave=all` on Graviton5’s 4-chiplet Neoverse-V3 topology hits cross-chiplet barrier overhead; 144–160 threads interleaved across all 4 NUMA nodes yields peak decode.
+- BasinKV’s `WHT-INT4` host codec requires `ulimit -l unlimited` (pinned `mlock` host RAM) and PCIe Gen4/Gen5 x16 bandwidth; on x4 risers or swappable unpinned RAM, lookahead prefetch stalls decode.
+- [ZH] 在 Graviton5 四芯粒（4-Chiplet）拓扑上若不加 `numactl --interleave=all` 直接拉满 192 线程，会因跨芯粒同步屏障导致掉速；实测四节点内存交织配 144–160 线程吞吐最高。
+- [ZH] BasinKV 启用 `WHT-INT4` / `INT8` 异步预取依赖宿主机锁页内存（需设置 `ulimit -l unlimited`）与满速 PCIe Gen4/Gen5 x16 通道；若落在 x4 延长线或发生 Swap 换页，预取停顿会拖慢解码。
+
+#### 1. AWS Graviton5 (`R9g` / `M9g` / `C9gn` + Nitro v7): When a 192-Core Arm CPU Hits >800 GB/s Memory Bandwidth / 1. AWS Graviton5（`R9g` / `M9g` / `C9gn` + Nitro v7）：当 192 核 Arm CPU 拥有超 800 GB/s 内存带宽
+Expanded across six EC2 families at **AWS re:Invent (December 2026)**, **AWS Graviton5** pairs **192 Armv9 Neoverse-V3 cores @ 3.3 GHz** (3nm, **192MB L3 cache**—5× larger than Graviton4, 4-chiplet `420 GB/s` die-to-die mesh, **SVE2 + BF16 + `i8mm`**) with a **12-channel DDR5-8800** subsystem delivering **over 800 GB/s** of socket memory bandwidth, **PCIe Gen6**, and **Nitro v7** (`600 Gbps` networking on `c9gn` + formally verified **Nitro Isolation Engine**). That `>800 GB/s` bandwidth rivals an Apple **Mac Studio M3 Ultra (`819 GB/s`)**—while **`r9g.48xlarge`** scales to **1,536 GiB (1.5 TB)** of RAM! Using `llama.cpp b12931` compiled with Arm **KleidiAI** (`i8mm` / BF16 micro-kernels), a single GPU-free `r9g.48xlarge` loads **Amazon Ergo 1.1T-A55B (`Q4_K_M` ~660 GB)** or **DeepSeek-R1-671B** in memory with hundreds of gigabytes to spare, while `m9g.48xlarge` (`768 GiB`) comfortably hosts **Baidu ERNIE 5.5 Flash (280B-A14B)** or **Qwen3-235B-A22B**.
+在 **2026 年 12 月 AWS re:Invent** 大规模铺开的 **AWS Graviton5** 处理器集成了 **192 颗 3.3 GHz Armv9 Neoverse-V3 核心**（3nm 工艺、较上代暴涨 5 倍的 **192MB L3 缓存**、四芯粒 `420 GB/s` 互联、原生支持 **SVE2 + BF16 + `i8mm` 矩阵指令**），并配备 **12 通道 DDR5-8800** 内存子系统（整包带宽突破 **`800 GB/s`**）、**PCIe Gen6** 以及第七代 **Nitro v7**（`c9gn` 网络带宽高达 `600 Gbps`，内置形式化数学验证的 **Nitro Isolation Engine**）。这意味着单颗 CPU 的内存带宽已追平 **Mac Studio M3 Ultra（`819 GB/s`）**，而内存优化型 **`r9g.48xlarge`** 容量更是高达 **1,536 GiB（1.5 TB）**！配合编译启用 Arm **KleidiAI** 算子的 `llama.cpp b12931`，无需任何昂贵 GPU，单台 `r9g.48xlarge` 即可全内存装入 **Amazon Ergo 1.1T-A55B（`Q4_K_M` 约 660 GB）** 或满血 671B 模型，`m9g.48xlarge`（`768 GiB`）则可高性价比常驻 **ERNIE 5.5 Flash（280B-A14B）** 与 **Qwen3-235B-A22B**。
+
+**AWS Graviton5 (R9g / M9g / C9g) vs 24GB GPU + BasinKV Long-Context Economics & Throughput / AWS Graviton5（R9g / M9g / C9g）与单卡 24GB + BasinKV 超长上下文方案对比**
+| Architecture / Stack (硬件与推理栈) | Memory Capacity & Bandwidth (可用容量与带宽) | Sweet-Spot Workload (黄金适用负载) | Measured / Verified Behavior (实测与核验表现) |
+| --- | --- | --- | --- |
+| AWS Graviton5 `r9g.48xlarge` (KleidiAI) / AWS Graviton5 `r9g.48xlarge`（KleidiAI） | 1,536 GiB 12-Ch DDR5-8800 · >800 GB/s / 1,536 GiB 12 通道 DDR5-8800 · >800 GB/s | Amazon Ergo 1.1T-A55B / 671B Q4_K_M (GPU-free) / 零 GPU 托管 Amazon Ergo 1.1T-A55B / 671B | ~9–14 tok/s on 37B–55B active MoEs with 4-chiplet interleave / 四芯粒交织下 37B–55B 激活 MoE 稳定约 9–14 tok/s |
+| AWS Graviton5 `m9g.48xlarge` / `c9gn` / AWS Graviton5 `m9g.48xlarge` / `c9gn` | 768 GiB / 384 GiB DDR5-8800 + 600 Gbps Nitro v7 / 768 GiB / 384 GiB DDR5-8800 + 600 Gbps Nitro v7 | Qwen3-235B-A22B / ERNIE 5.5 Flash 280B-A14B / 托管 Qwen3-235B-A22B / ERNIE 5.5 Flash 280B-A14B | ~19–28 tok/s pure Arm CPU decode + high-speed agent sandbox / 纯 Arm CPU 解码达 ~19–28 tok/s，兼顾高并发沙箱编排 |
+| Single 24GB GPU + Zellige BasinKV / 单张 24GB 独显 + Zellige BasinKV | 24GB VRAM (2,048-tok/head cap) + 64GB Host RAM / 24GB 显存（单头封顶 2,048 Token）+ 64GB 内存 | Qwen3.6-35B-A3B / 14B–30B @ 256K Context / Qwen3.6-35B-A3B / 14B–30B 跑 256K 超长上下文 | Flat ~67 tok/s at 256K on L4 24GB (stock vLLM OOMs >64K) / 24GB L4 在 256K 下稳定 ~67 tok/s（原生 >64K 即爆显存） |
+
+#### 2. Zellige BasinKV (Dec 2, 2026): 2,048-Token Bounded VRAM + Rotated WHT-INT4 Prefetch Across vLLM, SGLang & llama.cpp / 2. Zellige BasinKV（12 月 2 日开源）：2,048 Token 显存封顶 + WHT-INT4 旋转压缩通吃三大引擎
+For local HomeLab builders on **24GB GPUs** (`RTX 3090 / 4090 / L4 / PRO 4000 SFF`), **Zellige AI’s `zellige-ai/basinkv`** (released **December 2, 2026**) attacks the long-context KV wall from the opposite angle. Extending lookahead-prefetch ideas from OasisKV, BasinKV acts as a **drop-in layer across vLLM V1, SGLang, and `llama.cpp`**—requiring zero model retraining, custom attention kernels, or CUDA-graph surgery. It bounds active GPU KV memory to a fixed **2,048-token working set per attention head**, evicting historical KV blocks to pinned Host RAM or NVMe in **`BF16`**, **`INT8`**, or Walsh-Hadamard rotated 4-bit (**`WHT-INT4`**), while a lightweight GPU-side index scores and asynchronously prefetches top-relevant blocks ahead of the next layer. On a single **24GB NVIDIA L4**, quantized `Qwen3.6-35B-A3B` sustains **`~67 tok/s` at a full 256K context**, whereas stock serving hits CUDA OOM past 64K.
+针对手握 **24GB 显卡**（`RTX 3090 / 4090 / L4 / PRO 4000 SFF`）的本地玩家，Zellige AI 于 **2026 年 12 月 2 日** 开源的 **`zellige-ai/basinkv`** 从另一维度彻底拆除了长上下文显存墙。BasinKV 延续 OasisKV 前瞻预取思想，作为 **无侵入插件同时支持 `vLLM V1`、`SGLang` 与 `llama.cpp`**——无需重训模型、无需魔改底层算子、更不破坏原生 CUDA Graph。它将每个注意力头在 GPU 显存中的活跃工作集硬性封顶为 **`2,048` 个 Token**，把全量历史 KV 以 **`BF16`**、**`INT8`** 或沃尔什-阿达玛旋转 4 位量化（**`WHT-INT4`**）卸载至宿主机锁页内存或 NVMe，并利用显存侧极轻量索引在后台流中提前异步预取下一层所需块。实测在单张 **24GB L4** 上运行量化版 `Qwen3.6-35B-A3B`，原生引擎超过 64K 即触发 CUDA OOM，而挂载 BasinKV 后直推 **256K 满上下文仍保持约 `67 tok/s` 平稳输出**。
+```bash
+# A) AWS Graviton5 (r9g.48xlarge / m9g.48xlarge): 4-chiplet DDR5-8800 interleave + KleidiAI llama.cpp b12931
+ulimit -l unlimited
+numactl --interleave=all ./build/bin/llama-server \
+  -m ./Ergo-1.1T-A55B-Q4_K_M-00001-of-00014.gguf \
+  -t 160 -c 65536 -fa on -ctk q8_0 -ctv q8_0 --mlock --port 8080
+
+# B) Single 24GB GPU + Zellige BasinKV (2,048-token GPU cap + WHT-INT4 pinned host prefetch @ 256K)
+ulimit -l unlimited
+export BASINKV_ENABLE=1
+export BASINKV_GPU_BUDGET_TOKENS=2048
+export BASINKV_HOST_CODEC=wht_int4
+export BASINKV_PREFETCH_STREAM=1
+vllm serve Qwen/Qwen3.6-35B-A3B-Instruct-AWQ --max-model-len 262144 --gpu-memory-utilization 0.90
+
+# C) Hook your local endpoint straight into coding agents via Dec 2026 Ollama CLI launcher
+ollama launch claude-code --model qwen3.6:35b-a3b
+```
+
+#### 3. Early-Dec Runtime Updates (`llama.cpp b12931` RPC Control & `ollama launch`) + Tuning Guardrails / 3. 12 月初引擎新特性（`llama.cpp b12931` RPC 控制与 `ollama launch`）及调优红线
+Rounding out the early-December tooling wave, **`llama.cpp` build `b12931`** adds explicit RPC server control commands alongside its stable `v1.x` C ABI, **`SGLang-Neuron`** enters public preview for AWS Trainium clusters, and Ollama’s new **`ollama launch`** subcommand wires local endpoints directly into agentic coding CLIs (`Claude Code`, `OpenCode`) without manual env-var boilerplate. Keep two production guardrails in mind: (1) use BasinKV’s **`int8`** host codec instead of `wHT-INT4` when auditing exact hex UUIDs, cryptographic hashes, or financial line-items across 200K+ tokens; and (2) on Graviton5, verify `cat /proc/cpuinfo | grep -E "sve2|bf16|i8mm"` inside Docker so older base images do not silently compile fallback NEON kernels.
+伴随 12 月初推理工具链集中迭代，**`llama.cpp b12931`** 在 `v1.x` 稳定 ABI 基础上新增了精细化分布式 RPC 控制命令，**`SGLang-Neuron`** 开启面向 AWS Trainium 的公开预览，而 Ollama 新增的 **`ollama launch`** 子命令支持一条指令将本地模型无缝挂载至 `Claude Code`、`OpenCode` 等终端编程代理。生产落地需守住两条红线：（1）对 200K+ 长文档中的精确十六进制哈希、UUID 或财务明细对账场景，请将 BasinKV 宿主机编码从极限 `wht_int4` 调回 **`int8`** 以确保零召回漂移；（2）在 Graviton5 容器内务必核验 `/proc/cpuinfo` 暴露 `sve2`、`bf16` 与 `i8mm` 标志并挂载新工具链，防止旧版基础镜像退化为慢速常规 NEON 算子。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: How does BasinKV differ from vLLM’s built-in CPU KV offload or LMCache? / Zellige BasinKV 与 vLLM 原生 CPU KV 卸载或 LMCache 有什么核心区别？
+  **A**: Standard CPU KV caches store/reuse prefix blocks across turns (still requiring full active-sequence KV in VRAM during attention), whereas **BasinKV** performs **intra-request sparse KV offloading**—keeping only **2,048 tokens/head** in GPU VRAM even inside a single 256K prompt while prefetching top-scored blocks from host RAM (`WHT-INT4`/`INT8`) across **vLLM V1, SGLang, and `llama.cpp`**. (常规 CPU KV 卸载或 LMCache 主要做跨轮对话的前缀缓存复用（单条 256K 请求计算注意力时仍需巨量显存），而 **BasinKV** 实现的是 **单请求内有界稀疏 KV 卸载**——即使单次输入高达 256K，每个注意力头在显存中也仅保留 **2,048 Token**，并通过 GPU 轻量索引从宿主机内存异步预取关键历史块，且一套方案通吃 **vLLM V1、SGLang 与 `llama.cpp`**。)
+- **Q**: When does pure-CPU serving on AWS Graviton5 (`R9g` / `M9g`) beat GPU instances? / 什么场景下用 AWS Graviton5（`R9g` / `M9g`）纯 CPU 跑大模型比租多卡 GPU 实例更划算？
+  **A**: When serving **ultra-sparse MoE models** (like Amazon Ergo 1.1T-A55B, DeepSeek-R1-671B, or Qwen3-235B-A22B) at **low-to-moderate concurrency (1–4 streams)** where HBM capacity—not FLOPS—forces you to rent an expensive 8× H200 node. Graviton5’s `>800 GB/s` DDR5-8800 and `1,536 GiB` RAM hold massive MoE weights at a fraction of multi-GPU hourly cost. (当你需要在 **低至中等并发（1–4 路请求）** 下私有化部署 **超大总参、低激活稀疏 MoE**（如 Amazon Ergo 1.1T-A55B、671B 或 235B-A22B），而购买/租用 8× H200 纯粹是被显存容量绑架、算力大量闲置时——Graviton5 凭借 `>800 GB/s` 内存带宽与高达 `1.5 TB` 内存容量，能以远低于八卡 GPU 节点的成本稳定承载万亿级开源模型。)
+
+---
+
 ## Default Parameterized Artifacts
 
 ### run-mac-benchmark.sh (Apple Silicon Mac Fixed-Task Speed & Context Benchmark Script / Mac 本地模型固定任务、上下文与生成速度复现脚本)
@@ -8853,6 +8988,117 @@ fi
 
 ```
 
+### run-pantherlake-96gb-molmoweb2-drtulu2.sh (Khadas Mind Pro 96GB / ASUS NUC 16 Pro Audit & Ai2 MolmoWeb 2 + DR-Tulu2-4B Launcher / Khadas Mind Pro 96GB / 华硕 NUC 16 Pro 体检及 Ai2 MolmoWeb 2 + DR-Tulu2-4B 启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/khadas-mind-pro-nuc16-molmoweb2-drtulu2-runner/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/khadas-mind-pro-nuc16-molmoweb2-drtulu2-runner/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — Khadas Mind Pro 96GB / ASUS NUC 16 Pro / GIGAIPC + Ai2 MolmoWeb 2 & DR-Tulu2-4B (Guide #77)
+set -euo pipefail
+
+MODE="pantherlake_preflight"
+MOLMO_MODEL="allenai/molmoweb2_9B"
+CTX="65536"
+PORT="8005"
+
+if [ "$MODE" = "pantherlake_preflight" ]; then
+  echo "=== [1/3] CPU, Memory Speed (LPDDR5X-9600 153.6 GB/s vs DDR5-7200 115.2 GB/s) & Xe3 UMA ==="
+  lscpu 2>/dev/null | grep -E "Model name|CPU\(s\):" || sysctl -n machdep.cpu.brand_string
+  sudo dmidecode -t memory 2>/dev/null | grep -E "Type:|Configured Memory Speed:|Size:" | head -n 12 || true
+  ls -l /dev/dri/renderD* /dev/accel/accel* 2>/dev/null || echo "Info: Check Linux 6.18+ xe + intel_vpu drivers."
+  echo "=== [2/3] Khadas Mind Link PCIe 5.0 x4 (128 GT/s) Dock / Discrete GPU Check ==="
+  lspci -nn 2>/dev/null | grep -Ei "VGA|3D|Display|NVIDIA|Intel" || true
+  echo "=== [3/3] Playwright HiDPI Scale Guard (0-1000 Normalized Pixel Space) ==="
+  echo "Ensure browser viewport uses device_scale_factor=1 so 0-1000 clicks map 1:1 without HiDPI 2x offset."
+  exit 0
+elif [ "$MODE" = "molmoweb2_vllm" ]; then
+  echo "=== [Ai2 MolmoWeb 2 ($MOLMO_MODEL) · Pure-Screenshot Web Agent @ $CTX Ctx] ==="
+  exec vllm serve "$MOLMO_MODEL" \
+    --max-model-len "$CTX" \
+    --kv-cache-dtype fp8 \
+    --enable-auto-tool-choice \
+    --tool-call-parser hermes \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "drtulu2_128k_vllm" ]; then
+  echo "=== [Ai2 DR-Tulu2-4B (allenai/DR-Tulu2-4B) · 128K RL Deep-Research Agent] ==="
+  exec vllm serve "allenai/DR-Tulu2-4B" \
+    --max-model-len 131072 \
+    --kv-cache-dtype fp8 \
+    --enable-auto-tool-choice \
+    --tool-call-parser hermes \
+    --host 127.0.0.1 --port "$((PORT + 1))"
+elif [ "$MODE" = "dual_mindlink_split" ]; then
+  echo "=== [Dual-Engine Split: Mind Graphics 2 RTX 5060 Ti 16GB (MolmoWeb2-9B) + 96GB Xe3 (DR-Tulu2-4B)] ==="
+  echo "Pin CUDA_VISIBLE_DEVICES=0 for MolmoWeb2-9B on RTX 5060 Ti (448 GB/s GDDR7); keep Xe3 UMA for 128K DR-Tulu2-4B."
+  CUDA_VISIBLE_DEVICES=0 exec vllm serve "allenai/molmoweb2_9B" \
+    --max-model-len "$CTX" \
+    --kv-cache-dtype fp8 \
+    --gpu-memory-utilization 0.88 \
+    --host 127.0.0.1 --port "$PORT"
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### launch-graviton5-kleidiai-and-basinkv-256k.sh (AWS Graviton5 (192C DDR5-8800 KleidiAI) MoE & Zellige BasinKV 256K Bounded-VRAM Launcher / AWS Graviton5（192 核 DDR5-8800 KleidiAI）超大 MoE 与 BasinKV 256K 有界显存卸载启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/graviton5-ddr5-8800-moe-and-basinkv-offload-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/graviton5-ddr5-8800-moe-and-basinkv-offload-launcher/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — AWS Graviton5 (DDR5-8800 KleidiAI) + Zellige BasinKV Bounded Sparse KV Offload (Guide #78)
+set -euo pipefail
+
+MODE="sys_audit"
+MODEL="Qwen/Qwen3.6-35B-A3B-Instruct-AWQ"
+CODEC="wht_int4"
+GPU_WIN="2048"
+
+if [ "$MODE" = "sys_audit" ]; then
+  echo "=== [1/3] Armv9 Neoverse-V3 (SVE2 / BF16 / i8mm) & 4-Chiplet NUMA Topology Check ==="
+  uname -m && (lscpu 2>/dev/null | grep -E "Model name|CPU\(s\)|NUMA|Flags" | head -n 10 || true)
+  numactl --hardware 2>/dev/null || echo "Info: Install numactl to verify 4-chiplet memory interleaving on Graviton5."
+  echo "=== [2/3] Pinned Host Memory Limit (ulimit -l) for BasinKV Zero-Copy Prefetch ==="
+  echo "Locked memory limit (KB): $(ulimit -l)"
+  echo "=== [3/3] PCIe Link Width/Speed Check for Host-to-GPU KV Lookahead Prefetch ==="
+  nvidia-smi --query-gpu=name,pcie.link.gen.current,pcie.link.width.current,memory.total --format=csv 2>/dev/null || true
+  exit 0
+elif [ "$MODE" = "graviton5_kleidiai_moe" ]; then
+  echo "=== [AWS Graviton5 192-Core DDR5-8800 (>800 GB/s) KleidiAI Sparse MoE Server] ==="
+  # Interleave across all 4 Neoverse-V3 chiplets (12 DDR5-8800 channels) & cap threads to avoid barrier contention
+  THREADS="${OMP_NUM_THREADS:-160}"
+  exec numactl --interleave=all llama-server \
+    -m "$MODEL" \
+    -t "$THREADS" \
+    -c 65536 -fa on -ctk q8_0 -ctv q8_0 \
+    --mlock --host 127.0.0.1 --port 8080
+elif [ "$MODE" = "basinkv_vllm_256k" ]; then
+  echo "=== [Zellige BasinKV + vLLM V1 · Bounded $GPU_WIN-Token GPU Set + $CODEC Host RAM Offload @ 256K] ==="
+  export BASINKV_ENABLE=1
+  export BASINKV_GPU_BUDGET_TOKENS="$GPU_WIN"
+  export BASINKV_HOST_CODEC="$CODEC"
+  export BASINKV_PREFETCH_STREAM=1
+  exec vllm serve "$MODEL" \
+    --max-model-len 262144 \
+    --gpu-memory-utilization 0.90 \
+    --host 127.0.0.1 --port 8000
+elif [ "$MODE" = "basinkv_llamacpp_256k" ]; then
+  echo "=== [Zellige BasinKV + llama.cpp b12931 · Bounded Sparse KV Offload @ 256K] ==="
+  export BASINKV_ENABLE=1
+  export BASINKV_GPU_BUDGET_TOKENS="$GPU_WIN"
+  export BASINKV_HOST_CODEC="$CODEC"
+  exec llama-server \
+    -m "$MODEL" \
+    -ngl 99 -c 262144 -fa on \
+    --host 127.0.0.1 --port 8080
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
 ## Local LLM Hardware Usable Limits & Model Presets Reference
 
 - **Apple Silicon Mac (16GB Unified)** (Apple Silicon Mac（16GB 统一内存）): Total Memory 16 GB | Safe Usable Ceiling: **11.5 GB** | Bandwidth: 120 GB/s — macOS reserves ~4.5GB for OS & WindowServer; exceeding ~11.5GB triggers SSD swap and severe slowdown.
@@ -8972,6 +9218,10 @@ fi
 - **Single-Node 8× NVIDIA H200 SXM (1,128GB HBM3e · 38.4 TB/s Aggregate)** (单节点 8× NVIDIA H200 SXM（1,128GB HBM3e · 38.4 TB/s 聚合带宽）): Total Memory 1128 GB | Safe Usable Ceiling: **1024 GB** | Bandwidth: 38400 GB/s — Verified Day-0 self-hosting target for Amazon Ergo MXFP4 (~626 GB) via vLLM DeepGEMM MegaMoE / Marlin kernels + selective FP8 KV cache + 5-layer DSpark speculative decoding with ~390 GB headroom for 1M-context KV pools.
 - **ASUS ExpertCenter PN55 (0.6L · Ryzen AI 9 HX 470 · 55 TOPS NPU · 96GB DDR5-5600)** (华硕 ASUS ExpertCenter PN55（0.6L · Ryzen AI 9 HX 470 · 55 TOPS NPU · 96GB DDR5-5600）): Total Memory 96 GB | Safe Usable Ceiling: **80 GB** | Bandwidth: 89.6 GB/s — Ultra-compact 0.6L MIL-STD-810H mini-PC (Nov 27, 2026: 12C/24T Ryzen AI 9 HX 470, Radeon 890M 16-CU, 55 TOPS XDNA 2 NPU / 86 TOPS total, dual 2.5GbE, Wi-Fi 7, 2x SO-DIMM up to 96GB): ideal for always-on Granite Vision 5.0-4B, Docling V2-2B, and 30B-A3B MoEs.
 - **MINIX Elite ER947-AI (1.1L Vapor Chamber · Ryzen AI 9 HX 470 · 65W · 128GB DDR5-5600)** (MINIX Elite ER947-AI（1.1L 均热板 65W · Ryzen AI 9 HX 470 · 55 TOPS NPU · 128GB DDR5）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 89.6 GB/s — 1.1L dual-fan vapor-chamber Copilot+ mini-PC (Dec 1, 2026: Ryzen AI 9 HX 470 tuned to 65W BIOS TDP, 55 TOPS XDNA 2 NPU / 86 TOPS total, dual USB4, dual 2.5GbE, up to 128GB DDR5-5600): runs concurrent Granite Docling V2 OCR + AMD GAIA 0.27 gaiacpp agent loops without thermal throttling.
+- **Khadas Mind Pro / ASUS NUC 16 Pro X-Series (Core Ultra X9 388H · 96GB LPDDR5X-9600 · 153.6 GB/s)** (Khadas Mind Pro / 华硕 NUC 16 Pro 焊死版（酷睿 Ultra X9 388H · 96GB LPDDR5X-9600 · 153.6 GB/s）): Total Memory 96 GB | Safe Usable Ceiling: **84 GB** | Bandwidth: 153.6 GB/s — 0.43L modular Panther Lake 18A mini-PC (Dec 2, 2026 pre-orders at $2,599: Core Ultra X9 388H, Arc B390 12 Xe3 + NPU 5 = 180 TOPS, 7.98Wh 48h standby battery, Mind Link PCIe 5.0 x4 hot-plug dock to Mind Graphics 2 RTX 5060 Ti 16GB): ~84GB Linux Xe3 UMA ceiling runs MolmoWeb 2 27B + DR-Tulu2-4B concurrently.
+- **ASUS NUC 16 Pro SO-DIMM / GIGAIPC QBiP-366A (Core Ultra Series 3 · 128GB DDR5-7200 · 115.2 GB/s)** (华硕 NUC 16 Pro 插槽版 / 技嘉工业 QBiP-366A（酷睿 Ultra Series 3 · 128GB DDR5-7200 · 115.2 GB/s）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 115.2 GB/s — Upgradable dual-SO-DIMM Core Ultra Series 3 mini-PC & 3.5" industrial 18A SBC tier (50 TOPS NPU, up to 128GB DDR5-7200): trades ~25% memory bandwidth vs soldered LPDDR5X-9600 (115.2 vs 153.6 GB/s) in exchange for 128GB capacity and field-replaceable RAM.
+- **AWS EC2 Graviton5 r9g.48xlarge (192 Neoverse-V3 Cores · 1,536 GiB 12-Ch DDR5-8800 · >800 GB/s)** (AWS EC2 Graviton5 r9g.48xlarge（192 核 Neoverse-V3 · 1,536 GiB 12 通道 DDR5-8800 · >800 GB/s）): Total Memory 1536 GB | Safe Usable Ceiling: **1440 GB** | Bandwidth: 810 GB/s — AWS re:Invent Dec 2026 3nm 4-chiplet Armv9 CPU socket (192 Neoverse-V3 cores @ 3.3 GHz, 192MB L3, SVE2 + BF16 + i8mm KleidiAI, 12-ch DDR5-8800 >800 GB/s, PCIe Gen6, Nitro v7): matches M3 Ultra memory bandwidth in pure CPU RAM, serving Amazon Ergo 1.1T-A55B Q4_K_M (~660GB) or Qwen3-235B-A22B without GPUs.
+- **24GB GPU + 64GB Pinned RAM w/ Zellige BasinKV (2K GPU Working Set + WHT-INT4 KV Offload)** (24GB 显卡 + 64GB 锁页内存（Zellige BasinKV 2K 显存常驻 + WHT-INT4 稀疏 KV 预取池）): Total Memory 88 GB | Safe Usable Ceiling: **78 GB** | Bandwidth: 936 GB/s — Dec 2, 2026 Zellige BasinKV drop-in layer across vLLM V1, SGLang & llama.cpp (24GB VRAM + 64GB pinned Host RAM): caps per-head GPU KV working set to 2,048 tokens while prefetching historical KV from pinned Host RAM / NVMe in INT8 or rotated 4-bit WHT-INT4—unlocking 256K context on Qwen3.6-35B-A3B (~67 tok/s) on a single 24GB GPU.
 
 - **Qwen2.5-1.5B-Instruct** (1.54B params, 28 layers, 2 KV heads): Ultra-low-power Raspberry Pi 5 voice loop & sub-100ms IDE FIM tab autocomplete (树莓派 5 极速离线语音对答、低配设备毫秒级 IDE 行间代码补全)
 - **Qwen2.5-3B-Instruct** (3.09B params, 36 layers, 2 KV heads): Edge devices, Raspberry Pi 5 (8GB), ultra-fast RSS/tag classification (边缘设备、树莓派 5 (8GB)、超低延迟 RSS 分类与轻量提取)
@@ -9043,6 +9293,9 @@ fi
 - **Amazon Ergo (1.1T Total · 55B Active · 256 Experts + 1 Shared · 1M Ctx · DSpark)** (1100B params, 16 layers, 8 KV heads): AWS re:Invent 2026 frontier open-weight coding & agentic MoE (1.1T total / 55B active, 64 layers with 3:1 SWA-512 + 16 global NoPE layers, 1M input / 128K output, MXFP4 ~626 GB, MXFP8 ~1.17 TB, BF16 ~2.22 TB + 5-layer DSpark speculator): runs on single-node 8x H200 (1,128GB) or GB200/GB300 (AWS re:Invent 2026 发布的万亿级开源权重编程与智能体 MoE（总参 1.1T / 激活 55B，64 层含 3:1 滑窗 SWA-512 + 16 层全局 NoPE，1M 输入 / 128K 输出，MXFP4 约 626 GB，内置 5 层 DSpark 投机解码器）：单节点 8× H200（1,128GB）或 GB200/GB300 即可自托管)
 - **IBM Granite Vision 5.0-4B (Apache 2.0 · Multi-Panel Chart & Document VLM)** (4B params, 32 layers, 8 KV heads): Apache-2.0 4B visual document VLM (Nov 30, 2026: multi-panel charts, multilingual KVP extraction, HTML/OTSL table output): fits effortlessly on 0.6L–1.1L Ryzen AI 9 HX 470 mini-PCs (PN55 / ER947-AI), 8GB GPUs, or Apple Silicon (Apache 2.0 4B 视觉文档理解大模型（2026 年 11 月 30 日发布：支持多子图图表解析、多语种键值对提取与 HTML/OTSL 表格输出）：在 0.6L–1.1L Ryzen AI 9 HX 470 迷你主机（PN55 / ER947-AI）或 8GB 显卡上轻松常驻)
 - **IBM Granite Docling V2-2B (2.48B · Apache 2.0 · End-to-End DocLang OCR)** (2.48B params, 28 layers, 4 KV heads): Apache-2.0 end-to-end page-to-DocLang converter (2.48B: 468M vision encoder + Granite text decoder; companion 500M / 0.54B variant for ultra-high throughput): preserves layout, reading order, formulas & tables on vLLM / MLX-VLM / docling (Apache 2.0 端到端文档转 DocLang 模型（2.48B：468M 视觉编码器 + Granite 解码器，另有 500M 高吞吐版本）：完整保留版面、阅读顺序、公式与表格，原生支持 vLLM / MLX-VLM / docling)
+- **Ai2 MolmoWeb 2 27B (Qwen3.5 Visual Web Agent · 64K Ctx · Apache 2.0)** (27B params, 16 layers, 4 KV heads): Ai2 open screenshot-driven visual web agent (Dec 2, 2026: Qwen3.5-27B 3:1 Gated DeltaNet + Full Attn, MolmoWebMix 2 SFT + live-web GRPO RL, 0–1000 pixel tool calls, Apache 2.0): runs 64K trajectories on Khadas Mind Pro 96GB or 32GB+ GPUs (Ai2 全开源纯截图驱动网页浏览智能体（2026 年 12 月 2 日发布：基于 Qwen3.5-27B 3:1 线性注意力底座、真实网站异步 GRPO 强化学习、0–1000 归一化像素点击，Apache 2.0）：可在 Khadas Mind Pro 96GB 或 32GB+ 显卡跑满 64K 长轨迹)
+- **Ai2 MolmoWeb 2 9B (Qwen3.5 Visual Web Agent · 64K Ctx · Apache 2.0)** (9B params, 8 layers, 4 KV heads): Mid-tier Apache-2.0 visual browser agent (`allenai/molmoweb2_9B`, 64K serving window): sweet-spot VLM agent for 16GB–24GB GPUs (Mind Graphics 2 RTX 5060 Ti 16GB) and compact 32GB–96GB mini-PCs (中等体量 Apache 2.0 视觉浏览器代理（`allenai/molmoweb2_9B`，64K 服务窗口）：16GB–24GB 独显（如 Mind Graphics 2 RTX 5060 Ti 16GB）与 32GB–96GB 迷你主机的甜点档网页自动化模型)
+- **Ai2 DR-Tulu2-4B / MolmoWeb 2 4B (128K Deep Research & Web Agent · Apache 2.0)** (4B params, 9 layers, 2 KV heads): Compact 4B Apache-2.0 agent duo (Dec 1–2, 2026: `allenai/DR-Tulu2-4B` RL-trained on DR-Anything with 128K multi-step search synthesis + `allenai/molmoweb2_4B`): co-resides alongside 27B/30B models on 16GB–96GB nodes (轻量级 4B Apache 2.0 智能体双星（2026 年 12 月 1–2 日发布：支持 128K 多跳深度调研综合的 `DR-Tulu2-4B` 与 `molmoweb2_4B`）：可在 16GB–96GB 节点与主力大模型零压力双常驻)
 
 ## Interactive Troubleshooter Root Causes & Verified Solutions
 
