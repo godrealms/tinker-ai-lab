@@ -3,7 +3,7 @@
 > **Official Website**: [https://tinker-ai.com/](https://tinker-ai.com/) | **中文官网**: [https://tinker-ai.com/zh/](https://tinker-ai.com/zh/)
 > **GitHub Pages Directory**: [https://godrealms.github.io/tinker-ai-lab/](https://godrealms.github.io/tinker-ai-lab/)
 
-This repository hosts the downloadable user-side shell scripts, Docker Compose templates, and n8n workflow JSONs referenced in the **78 public guides** on **[Tinker AI Lab (tinker-ai.com)](https://tinker-ai.com/)**, along with a complete bilingual index of our public online tools and hardware/model benchmarks.
+This repository hosts the downloadable user-side shell scripts, Docker Compose templates, and n8n workflow JSONs referenced in the **80 public guides** on **[Tinker AI Lab (tinker-ai.com)](https://tinker-ai.com/)**, along with a complete bilingual index of our public online tools and hardware/model benchmarks.
 
 ---
 
@@ -11,9 +11,9 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 
 | Tool | English URL | 中文版入口 | Description |
 | :--- | :--- | :--- | :--- |
-| **Local LLM VRAM & KV Cache Calculator** | [Open Calculator](https://tinker-ai.com/tools/vram-calculator/) | [打开显存计算器](https://tinker-ai.com/zh/tools/vram-calculator/) | Calculate GGUF (`Q4_K_M`, `Q5_K_M`, `Q8_0`) & `FP16` weights + context window KV cache across **73 model presets** and **121 hardware profiles** |
+| **Local LLM VRAM & KV Cache Calculator** | [Open Calculator](https://tinker-ai.com/tools/vram-calculator/) | [打开显存计算器](https://tinker-ai.com/zh/tools/vram-calculator/) | Calculate GGUF (`Q4_K_M`, `Q5_K_M`, `Q8_0`) & `FP16` weights + context window KV cache across **74 model presets** and **125 hardware profiles** |
 | **Interactive AI Troubleshooter** | [Open Troubleshooter](https://tinker-ai.com/tools/troubleshooter/) | [打开排障决策树](https://tinker-ai.com/zh/tools/troubleshooter/) | **13** step-by-step diagnostic decision trees for local LLM networking, VRAM OOM, SSE stream drops, RoCEv2 rings, and NPU/GPU traps |
-| **Parameterized Config Workbench** | [Open Workbench](https://tinker-ai.com/artifacts/) | [打开配置工作台](https://tinker-ai.com/zh/artifacts/) | Customize ports, models, and paths across **78 verified configs** directly in your browser before downloading |
+| **Parameterized Config Workbench** | [Open Workbench](https://tinker-ai.com/artifacts/) | [打开配置工作台](https://tinker-ai.com/zh/artifacts/) | Customize ports, models, and paths across **80 verified configs** directly in your browser before downloading |
 
 ---
 
@@ -25,7 +25,7 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 
 ---
 
-## 3. All 78 Public Guides & Companion Scripts
+## 3. All 80 Public Guides & Companion Scripts
 
 | # | English Guide | 中文实测指南 | Companion Script (`scripts/`) | Online Customizer |
 | :-: | :--- | :--- | :--- | :--- |
@@ -107,6 +107,8 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 | **76** | [Dec 2026 Ryzen AI 9 HX 470 (55 TOPS XDNA 2) Compact Mini-PCs & Local Document VLMs: ASUS ExpertCenter PN55 (0.6L · 96GB) & MINIX Elite ER947-AI (1.1L · 128GB) Running IBM Granite Vision 5.0-4B, Granite Docling V2 & AMD GAIA 0.27 (gaiacpp)](https://tinker-ai.com/guides/ryzen-ai-9-hx-470-asus-pn55-minix-er947-ai-granite-vision-5-docling-v2-and-amd-gaia-027-gaiacpp/) | [2026 年 12 月 Ryzen AI 9 HX 470（55 TOPS XDNA 2）迷你主机与本地文档 VLM 实战：华硕 ExpertCenter PN55（0.6L · 96GB）与 MINIX Elite ER947-AI（1.1L · 128GB）部署 IBM Granite Vision 5.0-4B / Docling V2 与 AMD GAIA 0.27（gaiacpp）](https://tinker-ai.com/zh/guides/ryzen-ai-9-hx-470-asus-pn55-minix-er947-ai-granite-vision-5-docling-v2-and-amd-gaia-027-gaiacpp/) | [`run-hx470-granite-docling-v2-gaiacpp.sh`](scripts/run-hx470-granite-docling-v2-gaiacpp.sh) | [Customize](https://tinker-ai.com/artifacts/hx470-granite-docling-v2-gaiacpp-launcher/) |
 | **77** | [Dec 2026 Panther Lake 96GB Modular Mini-PCs, Industrial 18A SBCs & Ai2 Open Web/Research Agents: Khadas Mind Pro (96GB LPDDR5X-9600 · Mind Link PCIe 5.0), ASUS NUC 16 Pro & GIGAIPC QBiP-366A Running MolmoWeb 2 (4B/9B/27B) & DR-Tulu2-4B](https://tinker-ai.com/guides/khadas-mind-pro-96gb-asus-nuc-16-pro-gigaipc-and-ai2-molmoweb2-dr-tulu2-local-agent/) | [2026 年 12 月 Panther Lake 96GB 模块化迷你工作站、18A 工业板与 Ai2 开源网页/深研智能体实战：Khadas Mind Pro（96GB LPDDR5X-9600 · Mind Link PCIe 5.0）、华硕 NUC 16 Pro 与 GIGAIPC QBiP-366A 部署 MolmoWeb 2（4B/9B/27B）与 DR-Tulu2-4B](https://tinker-ai.com/zh/guides/khadas-mind-pro-96gb-asus-nuc-16-pro-gigaipc-and-ai2-molmoweb2-dr-tulu2-local-agent/) | [`run-pantherlake-96gb-molmoweb2-drtulu2.sh`](scripts/run-pantherlake-96gb-molmoweb2-drtulu2.sh) | [Customize](https://tinker-ai.com/artifacts/khadas-mind-pro-nuc16-molmoweb2-drtulu2-runner/) |
 | **78** | [Dec 2026 >800 GB/s Arm CPU MoE & Cross-Engine Bounded-VRAM KV Offload: AWS Graviton5 (R9g 1.5TB / M9g / C9gn · 192 Neoverse-V3 Cores · 12-Ch DDR5-8800) vs Zellige BasinKV (2,048-Token GPU Set + WHT-INT4 Prefetch on vLLM, SGLang & llama.cpp b12931)](https://tinker-ai.com/guides/aws-graviton5-r9g-ddr5-8800-cpu-moe-and-basinkv-sparse-kv-offload-vllm-sglang-llamacpp/) | [2026 年 12 月 >800 GB/s 纯 CPU 跑万亿 MoE 与跨引擎有界显存 KV 卸载实战：AWS Graviton5（R9g 1.5TB / M9g / C9gn · 192 核 Neoverse-V3 · 12 通道 DDR5-8800）对决 Zellige BasinKV（2,048 Token 显存常驻 + WHT-INT4 预取，通吃 vLLM / SGLang / llama.cpp b12931）](https://tinker-ai.com/zh/guides/aws-graviton5-r9g-ddr5-8800-cpu-moe-and-basinkv-sparse-kv-offload-vllm-sglang-llamacpp/) | [`launch-graviton5-kleidiai-and-basinkv-256k.sh`](scripts/launch-graviton5-kleidiai-and-basinkv-256k.sh) | [Customize](https://tinker-ai.com/artifacts/graviton5-ddr5-8800-moe-and-basinkv-offload-launcher/) |
+| **79** | [AWS re:Invent 2026 HBM4 Cluster Architecture: EC2 P7-VeraRubin UltraServer (72× Rubin · 20.7 TB HBM4 · 1,400 TB/s) & P7-Rubin (2 TB HBM4) vs Trainium4 NVLink Fusion & Nitro V7 on SGLang / vLLM](https://tinker-ai.com/guides/aws-reinvent-2026-p7-verarubin-hbm4-trainium4-nitro-v7-and-sglang-consortium-cluster-inference/) | [AWS re:Invent 2026 HBM4 集群架构实战：EC2 P7-VeraRubin UltraServer（72× Rubin · 20.7 TB HBM4 · 1,400 TB/s）与 P7-Rubin（2 TB HBM4）对比 Trainium4 NVLink Fusion 及 Nitro V7 的 SGLang / vLLM 部署指南](https://tinker-ai.com/zh/guides/aws-reinvent-2026-p7-verarubin-hbm4-trainium4-nitro-v7-and-sglang-consortium-cluster-inference/) | [`run-p7-verarubin-hbm4-sglang-vllm.sh`](scripts/run-p7-verarubin-hbm4-sglang-vllm.sh) | [Customize](https://tinker-ai.com/artifacts/aws-p7-verarubin-trainium4-sglang-cluster-launcher/) |
+| **80** | [Dec 2026 Sovereign Voice Agents & Enterprise Mini-PCs: Salesforce SOV-Omni-1-Mini (31.4B Gemma 4 + Whisper · Apache 2.0) on Single 80GB H100/H200 vs HP EliteDesk 8 Mini G2i (64GB vPro) & Gigabyte BRIX Wildcat Lake (96GB 1-Ch Trap)](https://tinker-ai.com/guides/hp-elitedesk-8-mini-g2i-gigabyte-brix-wildcat-lake-and-salesforce-sov-omni-1-mini-voice-agent/) | [2026 年 12 月主权语音智能体与商用迷你主机实战：Salesforce SOV-Omni-1-Mini（31.4B Gemma 4 + Whisper · Apache 2.0）在单卡 80GB H100/H200 与惠普 EliteDesk 8 Mini G2i（64GB vPro）/ 技嘉 BRIX Wildcat Lake（96GB 单通道陷阱）部署指南](https://tinker-ai.com/zh/guides/hp-elitedesk-8-mini-g2i-gigabyte-brix-wildcat-lake-and-salesforce-sov-omni-1-mini-voice-agent/) | [`run-sov-omni-1-mini-voice-agent.sh`](scripts/run-sov-omni-1-mini-voice-agent.sh) | [Customize](https://tinker-ai.com/artifacts/sov-omni-1-mini-elitedesk-brix-voice-runner/) |
 
 ---
 

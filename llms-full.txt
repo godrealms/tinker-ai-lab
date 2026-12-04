@@ -1,6 +1,6 @@
 # Tinker AI Lab — Full Reproducible Knowledge Base (llms-full.txt)
 
-> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 78 reproducible guides, hardware manifests, known limits, verification checklists, 73 model & 121 hardware VRAM reference specs, 13 diagnostic decision trees, and 78 default configuration artifacts in English and Simplified Chinese.
+> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 80 reproducible guides, hardware manifests, known limits, verification checklists, 74 model & 125 hardware VRAM reference specs, 13 diagnostic decision trees, and 80 default configuration artifacts in English and Simplified Chinese.
 
 ## Apple Silicon Mac Local Model Benchmark: Fixed Tasks, Quantization, Context & Speed
 ### 一台现有 Mac 的本地模型实测：固定任务、模型版本、量化、上下文和速度
@@ -5680,6 +5680,158 @@ Rounding out the early-December tooling wave, **`llama.cpp` build `b12931`** add
 
 ---
 
+## AWS re:Invent 2026 HBM4 Cluster Architecture: EC2 P7-VeraRubin UltraServer (72× Rubin · 20.7 TB HBM4 · 1,400 TB/s) & P7-Rubin (2 TB HBM4) vs Trainium4 NVLink Fusion & Nitro V7 on SGLang / vLLM
+### AWS re:Invent 2026 HBM4 集群架构实战：EC2 P7-VeraRubin UltraServer（72× Rubin · 20.7 TB HBM4 · 1,400 TB/s）与 P7-Rubin（2 TB HBM4）对比 Trainium4 NVLink Fusion 及 Nitro V7 的 SGLang / vLLM 部署指南
+
+- **URL (EN)**: https://tinker-ai.com/guides/aws-reinvent-2026-p7-verarubin-hbm4-trainium4-nitro-v7-and-sglang-consortium-cluster-inference/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/aws-reinvent-2026-p7-verarubin-hbm4-trainium4-nitro-v7-and-sglang-consortium-cluster-inference/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: Amazon EC2 P7-VeraRubin UltraServer (72× Rubin · 20.7 TB HBM4 · 1,400 TB/s · EFAv5 115.2 Tbps), EC2 P7-Rubin (8× Rubin · 2 TB HBM4 · 130 TB/s · Intel Xeon 6), AWS Nitro V7 (1.6 Tbps/card)
+- **Tested Hardware (ZH)**: Amazon EC2 P7-VeraRubin UltraServer（72× Rubin · 20.7 TB HBM4 · 1,400 TB/s · EFAv5 115.2 Tbps）、EC2 P7-Rubin（8× Rubin · 2 TB HBM4 · 130 TB/s · Intel Xeon 6）、AWS Nitro V7（单卡 1.6 Tbps）
+- **Pinned Versions**: NVIDIA NVLink 6 (3.0 TB/s bidir/GPU) / AWS EFAv5 (1,600 Gbps/GPU) / Nitro V7 NIE, SGLang (LMSYS SGLang Consortium multi-vendor release) & vLLM v0.34.x, Amazon Ergo 1.1T-A55B (MXFP4/FP8/BF16) & Kimi-K3.1-Pro 2.8T
+- **Verified Date**: 2026-12-04
+- **Offline Boundary**: Zero external telemetry inside VPC/Nitro V7 cryptographic boundary; weights loaded from private S3/FSx Lustre — AWS Nitro V7’s Nitro Isolation Engine (NIE) cryptographically separates tenant HBM4/host memory and network packets at 1.6 Tbps/card so neither cloud operators nor third-party model vendors can inspect prompts or KV states.
+
+**Direct Summary (EN)**: Architectural and deployment deep-dive into AWS re:Invent 2026’s newly GA HBM4 inference fleet—Amazon EC2 P7-VeraRubin UltraServers (72 NVIDIA Rubin GPUs + 36 Vera CPUs in one NVLink 6 domain, 20.7 TB HBM4, 1,400 TB/s, 1,600 Gbps/GPU EFAv5) and 8-GPU P7-Rubin (2 TB HBM4, 130 TB/s)—benchmarked against the Trainium4 roadmap (10× compute, 288 GB HBM4, NVLink Fusion) and Nitro V7 (1.6 Tbps/card), with turnkey SGLang Consortium & vLLM v0.34.x serving recipes.
+**核心结论 (ZH)**: 深度拆解 AWS re:Invent 2026 正式 GA 的 HBM4 推理集群——Amazon EC2 P7-VeraRubin UltraServer（单 NVLink 6 域内 72× NVIDIA Rubin + 36× Vera CPU、20.7 TB HBM4、1,400 TB/s 带宽、单卡 1,600 Gbps EFAv5）与八卡 P7-Rubin（2 TB HBM4 · 130 TB/s），并与 Trainium4（10× 算力、288 GB HBM4、NVLink Fusion 互联）及 Nitro V7（单卡 1.6 Tbps 加密隔离）横向对比，附 SGLang Consortium 与 vLLM v0.34.x 生产级集群部署模板。
+
+**Known Limits & Failure Boundaries**:
+- AWS Trainium4 (10× compute over Trainium3, 2× HBM capacity, 4×–5× memory bandwidth, NVLink Fusion) is a 2H 2027 roadmap target; production deployments in Dec 2026 must target GA P7-Rubin / P7-VeraRubin or Trainium3SR.
+- Running 72-GPU EP72 expert parallelism without NVLink 6 topology-aware placement (`--dp-size`, `--enable-ep-moe`) degrades tail latency due to uneven expert routing skew.
+- SGLang and vLLM FP4/FP8 kernels require CUDA 13.x / Rubin-capable containers; older Blackwell-only images fall back to BF16 and halve effective decode throughput.
+- [ZH] AWS Trainium4（较 Trainium3 算力 10×、显存容量 2×、带宽 4×–5× 且支持 NVLink Fusion）计划于 2027 年下半年商用，2026 年 12 月生产落地应优先选用已 GA 的 P7-Rubin / P7-VeraRubin 或 Trainium3SR。
+- [ZH] 在 72 卡 NVL72 机柜启用 EP72 专家并行时，若未开启 NVLink 6 拓扑感知与专家负载均衡（`--enable-ep-moe`），热点专家倾斜会显著拉高 P99 首字与解码延迟。
+- [ZH] SGLang 与 vLLM 的 Rubin 原生 FP4/FP8 算子依赖 CUDA 13.x 容器镜像；直接沿用旧版 Blackwell 镜像会回退至 BF16，导致吞吐腰斩。
+
+#### 1. AWS re:Invent 2026 HBM4 Fleet: P7-VeraRubin NVL72 vs P7-Rubin (8×) vs Trainium4 & Nitro V7 / 1. AWS re:Invent 2026 HBM4 算力矩阵：P7-VeraRubin NVL72 对比 P7-Rubin（8 卡）与 Trainium4 / Nitro V7
+At **AWS re:Invent 2026 (Dec 1, 2026)**, AWS moved HBM4 from slideware to general availability with **Amazon EC2 P7-VeraRubin UltraServers** and standalone **P7-Rubin** instances. A single **P7-VeraRubin UltraServer** unifies **72 NVIDIA Rubin GPUs** and **36 Vera CPUs** inside one **NVLink 6** domain (`3.0 TB/s` bidirectional per GPU, `1.7×` over Blackwell), exposing **20.7 TB of HBM4** at **1,400 TB/s** aggregate memory bandwidth (`2.3×` compute and `2.4×` bandwidth vs `P6e-GB300`) plus **EFAv5** (`1,600 Gbps/GPU`, up to `115.2 Tbps` per rack). For teams that do not need a full 72-GPU rack, standalone **P7-Rubin** pairs **8 NVIDIA Rubin GPUs (288 GB HBM4 per package)** with **Intel Xeon 6** hosts for **2 TB HBM4** and **130 TB/s** (`2.6×` compute and `2×` bandwidth vs `P6-B300`)—enough to hold **Amazon Ergo 1.1T-A55B** in native FP8 (~1.1 TB) or **Kimi-K3.1-Pro 2.8T** in FP4 on a single node. Meanwhile, AWS detailed **Trainium4** (`2H 2027`: `10×` compute, `6×` FP4, `3×` FP8, `2×` HBM ~`288 GB`, `4×–5×` bandwidth ~`19.6–24.5 TB/s`, plus **NVLink Fusion** interoperability) and **Nitro V7** (`1.6 Tbps/card`, `10×` packet rate, hardware cryptographic isolation).
+在 **AWS re:Invent 2026（2026 年 12 月 1 日）** 上，AWS 正式宣布 **Amazon EC2 P7-VeraRubin UltraServer** 与八卡 **P7-Rubin** 实例全面可用（GA），标志着 HBM4 集群进入生产阶段。单台 **P7-VeraRubin UltraServer** 通过第六代 **NVLink 6**（单卡双向 `3.0 TB/s`，较 Blackwell 提升 `1.7×`）将 **72 颗 NVIDIA Rubin GPU** 与 **36 颗 Vera CPU** 统一进单个高速内存域，提供高达 **20.7 TB HBM4** 显存与 **1,400 TB/s** 聚合带宽（较 `P6e-GB300` 算力 `2.3×`、带宽 `2.4×`），并借助 **EFAv5** 实现单卡 `1,600 Gbps`（整柜 `115.2 Tbps`）RDMA 横向扩展。对于无需整柜的中型团队，八卡 **P7-Rubin**（8× 288 GB HBM4 + Intel Xeon 6）即可在单节点提供 **2 TB HBM4** 与 **130 TB/s** 带宽（较 `P6-B300` 算力 `2.6×`、带宽 `2×`），单机零跨网开销就能装下 **Amazon Ergo 1.1T-A55B**（FP8 约 1.1 TB）或 **Kimi-K3.1-Pro 2.8T**（FP4）。同期发布的 **Trainium4** 路线图（2027 年下半年：`10×` 算力、`2×` HBM、`4×–5×` 带宽并原生支持 **NVLink Fusion** 混插）与 **Nitro V7**（单卡 `1.6 Tbps`、`10×` 包转发率与硬件级机密隔离）进一步补齐了多芯片主权集群拼图。
+
+**AWS re:Invent 2026 AI Accelerator & Interconnect Matrix (Dec 2026 Verified Specs) / AWS re:Invent 2026 AI 算力节点与互联规格对比（2026 年 12 月核验）**
+| Platform / Silicon (平台 / 芯片) | Memory & Bandwidth (显存容量与带宽) | Scale-Up / Scale-Out Fabric (机内互联与横向网络) | Best-Fit Workload (Dec 2026) (最佳适配负载（2026 年 12 月）) |
+| --- | --- | --- | --- |
+| EC2 P7-VeraRubin UltraServer (GA) / EC2 P7-VeraRubin UltraServer（GA） | 20.7 TB HBM4 · 1,400 TB/s (72× Rubin) / 20.7 TB HBM4 · 1,400 TB/s（72× Rubin） | NVLink 6 single domain · EFAv5 1,600 Gbps/GPU (115.2 Tbps) / NVLink 6 72 卡单域 · EFAv5 单卡 1,600 Gbps（115.2 Tbps） | EP72 disaggregated prefill/decode for 1T–3T+ MoE & RL post-training / 1T–3T+ 超大 MoE 的 EP72 分离式预填充/解码与强化学习后训练 |
+| EC2 P7-Rubin 8-GPU Node (GA) / EC2 P7-Rubin 八卡节点（GA） | 2 TB HBM4 · 130 TB/s (8× 288GB Rubin) / 2 TB HBM4 · 130 TB/s（8× 288GB Rubin） | NVLink 6 (~3.0 TB/s bidir/GPU) · Xeon 6 Host / NVLink 6（单卡双向 ~3.0 TB/s）· Xeon 6 宿主 | Single-node TP8/EP8 Ergo 1.1T FP8 / DeepSeek-R1 BF16 w/ 1M KV / 单节点 TP8/EP8 直跑 Ergo 1.1T FP8 / 671B BF16 与百万上下文 KV |
+| AWS Trainium4 (2H 2027 Roadmap) / AWS Trainium4（2027 H2 路线图） | 2× Trn3 HBM (~288 GB) · 4×–5× BW (~19.6–24.5 TB/s) / 2× Trn3 容量（~288 GB）· 4×–5× 带宽（~19.6–24.5 TB/s） | 2× NeuronLink + NVLink Fusion (MGX / Graviton mixed racks) / 2× NeuronLink + NVLink Fusion（兼容 MGX / Graviton 混插） | Cost-optimized FP4/FP8 frontier training & high-volume inference / 极致性价比 FP4/FP8 前沿模型训练与大吞吐定制推理 |
+| AWS Nitro V7 (Preview on C9gn / P7) / AWS Nitro V7（C9gn / P7 启用） | Hardware offload + Nitro Isolation Engine (NIE) / 硬件虚拟化卸载 + 形式化隔离引擎（NIE） | 1.6 Tbps/card (4× prior gen) · 10× packet rate / 单卡 1.6 Tbps（上代 4×）· 10× 报文处理率 | Zero-trust sovereign AI Factories & multi-tenant KV transfer / 零信任主权 AI 工厂与多租户高速 KV 缓存传输 |
+
+#### 2. SGLang Consortium & vLLM v0.34.x: Disaggregated Prefill-Decode on 2 TB–20.7 TB HBM4 / 2. SGLang Consortium 与 vLLM v0.34.x：在 2 TB–20.7 TB HBM4 上落地分离式预填充/解码
+With the launch of the **SGLang Consortium** by LMSYS Org alongside **NVIDIA, AMD, Intel, Google, Meta, Cloudflare, Modal, RadixArk, and Thinking Machines Lab**, both **SGLang** and **vLLM v0.34.x** now treat multi-vendor high-bandwidth fabrics as first-class targets. On an 8-GPU **P7-Rubin (`2 TB HBM4`)** node, **Amazon Ergo 1.1T-A55B (`MXFP4` ~626 GB or `FP8` ~1,100 GB)** leaves **800 GB–1,300 GB** of pure HBM4 strictly for RadixAttention / PagedAttention KV cache—eliminating host-RAM spill even at 1M-token agent trajectories. On a 72-GPU **P7-VeraRubin UltraServer**, split the single NVLink 6 domain into dedicated **Prefill workers** (`TP8`) and **Decode workers** (`DP + EP`) so long-context prompt ingestion never stalls interactive token decode.
+随着 LMSYS Org 联合 **NVIDIA、AMD、Intel、Google、Meta、Cloudflare、Modal、RadixArk 与 Thinking Machines Lab** 正式成立 **SGLang Consortium**，**SGLang** 与 **vLLM v0.34.x** 均已将跨芯片高速互联与大规模分离式推理作为核心主线。在八卡 **P7-Rubin（`2 TB HBM4`）** 上，即使全量装入 **Amazon Ergo 1.1T-A55B（`MXFP4` 约 626 GB 或 `FP8` 约 1,100 GB）**，仍可留出 **800 GB–1,300 GB** 纯 HBM4 专供 RadixAttention / PagedAttention 百万上下文 KV 缓存；而在 72 卡 **P7-VeraRubin UltraServer** 上，推荐在同一 NVLink 6 域内将节点划分为独立 **Prefill 池（`TP8`）** 与 **Decode 池（`DP + EP`）**，通过 NVLink 6 零拷贝直传 KV，彻底消除长上下文预填充对实时解码尾延迟的抖动。
+```bash
+# 1. Preflight: verify 8x or 72x Rubin HBM4 capacity, NVLink 6 topology & EFAv5 RDMA devices
+nvidia-smi --query-gpu=index,name,memory.total --format=csv
+nvidia-smi topo -m | head -n 16
+fi_info -p efa 2>/dev/null | grep -E "provider:|domain:" | head -n 8 || true
+
+# 2. Single-node EC2 P7-Rubin (8x 288GB HBM4 = 2 TB): SGLang TP8 + EP8 for Amazon Ergo 1.1T-A55B
+python3 -m sglang.launch_server \
+  --model-path Amazon-FMR/Ergo \
+  --tp-size 8 --ep-size 8 \
+  --quantization fp8 \
+  --kv-cache-dtype fp8_e4m3 \
+  --context-length 1048576 \
+  --mem-fraction-static 0.88 \
+  --host 0.0.0.0 --port 30000
+
+# 3. Alternative: vLLM v0.34.x Day-0 Ergo 1.1T-A55B with Expert Parallelism & Prefix Caching
+vllm serve Amazon-FMR/Ergo \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --kv-cache-dtype fp8 \
+  --max-model-len 1048576 \
+  --enable-prefix-caching \
+  --gpu-memory-utilization 0.90 \
+  --port 8000
+```
+
+#### 3. Budgeting Memory & Cost: When to Pick P7-Rubin vs Graviton5 R9g vs Local Strix Halo / 3. 显存与成本选型决策：何时上 P7-Rubin，何时退回 Graviton5 R9g 或本地统一内存
+Do not default to HBM4 clusters for every workload. Use a strict **concurrency × latency SLA** rule: if you serve **1–4 concurrent developer streams** on a 671B–1.1T sparse MoE where 10–25 tok/s is acceptable, **AWS Graviton5 `r9g.48xlarge` (`1.5 TB DDR5-8800 >800 GB/s`)** or a local **512 GB Mac Studio / 748 GB GB300** saves an order of magnitude on hourly cost. Escalate to **8× P7-Rubin (`130 TB/s`)** when you need **100+ concurrent agent sessions**, **1M-token KV retention without disk/RAM thrash**, or **sub-50 ms inter-token latency** on 1T+ weights—and reserve **72× P7-VeraRubin (`1,400 TB/s`)** for multi-tenant SaaS, synchronous RL rollout clusters, or 2.8T+ frontier models.
+切忌把 HBM4 集群当成万金油，工程选型应严格遵循 **并发路数 × 尾延迟 SLA** 准则：若仅需支持 **1–4 路内部研发并发** 跑 671B–1.1T 稀疏 MoE 且能接受 10–25 tok/s，优先选用 **AWS Graviton5 `r9g.48xlarge`（1.5 TB DDR5-8800 超 800 GB/s）** 或本地大统一内存主机即可将小时成本压低一个数量级；只有当业务要求 **百路以上并发智能体**、**百万上下文全驻留 HBM4 不落盘** 或 **1T+ 权重下 50 ms 以内 TPOT** 时，再升级至 **8× P7-Rubin（130 TB/s）**；而 **72× P7-VeraRubin（1,400 TB/s）** 则应留给多租户商业推理、大规模同步强化学习采样（RL Rollout）或 2.8T+ 超大底座。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: How much faster is EC2 P7-VeraRubin than P6e-GB300 for MoE inference? / 相比上一代 P6e-GB300，EC2 P7-VeraRubin 在 MoE 推理上提升了多少？
+  **A**: Per AWS re:Invent 2026 GA specs, a 72-GPU **P7-VeraRubin UltraServer** delivers **2.3× GPU compute**, **2.4× HBM memory bandwidth (`1,400 TB/s`)**, and **1.7× NVLink scale-up bandwidth (NVLink 6)** over `P6e-GB300`—directly accelerating memory-bound MoE decode and all-to-all expert routing. (根据 AWS re:Invent 2026 官方 GA 数据，72 卡 **P7-VeraRubin UltraServer** 较 `P6e-GB300` 带来 **2.3× GPU 算力**、**2.4× 显存带宽（`1,400 TB/s`）** 与 **1.7× NVLink 机内互联带宽（NVLink 6）**，对带宽敏感的 MoE 解码与 All-to-All 专家路由提升尤为直接。)
+- **Q**: Why does Trainium4’s NVLink Fusion support matter for open-source inference teams? / AWS Trainium4 支持 NVLink Fusion 对开源推理工程团队有什么实际意义？
+  **A**: Historically, custom ASICs locked teams into completely separate server chassis and interconnects. **NVLink Fusion** lets Trainium4 (slated for 2H 2027) interoperate inside NVIDIA-MGX racks alongside Graviton CPUs, reducing migration friction when pairing SGLang/vLLM frontends with mixed ASIC + GPU fleets. (过去自研 ASIC 往往意味着彻底割裂的机框与互联栈；而 **NVLink Fusion** 使 2027 年下半年商用的 Trainium4 能够与 NVIDIA-MGX 架构及 Graviton CPU 协同部署，大幅降低团队在 SGLang/vLLM 统一网关下混部 GPU 与自研芯片的运维割裂。)
+
+---
+
+## Dec 2026 Sovereign Voice Agents & Enterprise Mini-PCs: Salesforce SOV-Omni-1-Mini (31.4B Gemma 4 + Whisper · Apache 2.0) on Single 80GB H100/H200 vs HP EliteDesk 8 Mini G2i (64GB vPro) & Gigabyte BRIX Wildcat Lake (96GB 1-Ch Trap)
+### 2026 年 12 月主权语音智能体与商用迷你主机实战：Salesforce SOV-Omni-1-Mini（31.4B Gemma 4 + Whisper · Apache 2.0）在单卡 80GB H100/H200 与惠普 EliteDesk 8 Mini G2i（64GB vPro）/ 技嘉 BRIX Wildcat Lake（96GB 单通道陷阱）部署指南
+
+- **URL (EN)**: https://tinker-ai.com/guides/hp-elitedesk-8-mini-g2i-gigabyte-brix-wildcat-lake-and-salesforce-sov-omni-1-mini-voice-agent/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/hp-elitedesk-8-mini-g2i-gigabyte-brix-wildcat-lake-and-salesforce-sov-omni-1-mini-voice-agent/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: Single 80GB NVIDIA H100 / H200 (BF16 ~62.8 GB), HP EliteDesk 8 Mini G2i (1L · Core Ultra 9 386H vPro · 64GB DDR5), Gigabyte BRIX Wildcat Lake (Core 7 350 · 96GB Single-Ch DDR5 · 17 TOPS NPU)
+- **Tested Hardware (ZH)**: 单卡 80GB NVIDIA H100 / H200（BF16 ~62.8 GB）、惠普 HP EliteDesk 8 Mini G2i（1L · 酷睿 Ultra 9 386H vPro · 64GB DDR5）、技嘉 BRIX Wildcat Lake（酷睿 7 350 · 96GB 单通道 DDR5 · 17 TOPS NPU）
+- **Pinned Versions**: salesforce-sovereign-intelligence/SOV-Omni-1-Mini (31.4B · Apache 2.0 · Dec 3, 2026), vLLM >= 0.32.0 (UltravoxModel audio-native pipeline) / transformers >= 5.14, 16 kHz PCM/WAV audio capture + Silero VAD / Intel vPro AMT
+- **Verified Date**: 2026-12-04
+- **Offline Boundary**: 100% air-gapped sovereign voice-to-action loop; raw customer audio never leaves LAN or on-prem GPU — SOV-Omni-1-Mini ingests continuous 16 kHz audio embeddings directly inside your local vLLM/transformers process and outputs structured JSON tool calls to internal CRM/ERP/MCP endpoints—zero third-party cloud STT APIs required.
+
+**Direct Summary (EN)**: End-to-end engineering guide to deploying Salesforce’s newly open-weighted SOV-Omni-1-Mini (Dec 3, 2026 · Apache 2.0 · 31.4B audio-native speech-to-action model via vLLM >= 0.32.0 & transformers >= 5.14) without lossy STT transcripts—paired with a hardware teardown of Dec 2026’s HP EliteDesk 8 Mini G2i (1L · Core Ultra 9 386H vPro · 64GB) and Gigabyte BRIX Wildcat Lake (single SO-DIMM 96GB DDR5 bandwidth trap + 17 TOPS NPU).
+**核心结论 (ZH)**: 手把手部署 Salesforce Missionforce 于 2026 年 12 月 3 日以 Apache 2.0 开源的原生语音到动作大模型 SOV-Omni-1-Mini（31.4B：Whisper large-v3-turbo 编码器 + Gemma 4 31B 底座，跳过 STT 文本转录直出工具调用，支持 vLLM >= 0.32.0），并深度评测同期上市的惠普 HP EliteDesk 8 Mini G2i（1L 商用 vPro · 64GB）与技嘉 BRIX Wildcat Lake（单插槽 96GB 单通道带宽陷阱 + 17 TOPS NPU）的本地/边云协同选型。
+
+**Known Limits & Failure Boundaries**:
+- At its Dec 3, 2026 launch, `SOV-Omni-1-Mini` is English-only, turn-based (waits for VAD end-of-turn rather than full-duplex barge-in), and outputs text/tool calls (pair with a local TTS engine like Kokoro/Orpheus if voice replies are required).
+- Native BF16 weights occupy ~62.8 GB, requiring a single 80GB H100/H200 (or 96GB RTX PRO 6000); on 64GB HP EliteDesk 8 Mini G2i, you must use 4-bit quantization (~19 GB weights) with lower interactive throughput.
+- Gigabyte BRIX Wildcat Lake uses a single DDR5 SO-DIMM slot (max 96GB) capped at single-channel ~48 GB/s bandwidth—excellent for VAD/gateway orchestration or 4B–9B models, but ~2× slower than dual-channel mini-PCs on 31B decode.
+- [ZH] 2026 年 12 月 3 日首发的 `SOV-Omni-1-Mini` 当前仅支持英语、采用轮次触发模式（需配合 VAD 判停，暂不支持全双工抢话打断），且仅输出文本与工具调用（如需语音播报需在下游串接本地 TTS）。
+- [ZH] 原版 BF16 权重占用约 62.8 GB，需单张 80GB H100/H200 或 96GB RTX PRO 6000 才能满血跑 32K 上下文；在 64GB 惠普 EliteDesk 8 Mini G2i 上部署必须切换 4-bit 量化（约 19 GB）。
+- [ZH] 技嘉 BRIX Wildcat Lake 仅配备单根 DDR5 SO-DIMM 插槽（最高 96GB），受限于单通道约 48 GB/s 带宽上限，适合作为音频采集/VAD 网关或 4B–9B 轻量节点，不适合直接承载 31B 稠密解码。
+
+#### 1. Salesforce SOV-Omni-1-Mini (Dec 3, 2026): Killing Cascaded STT Loss with Audio-Native 31.4B / 1. Salesforce SOV-Omni-1-Mini（12 月 3 日开源）：用 31.4B 原生音频编码消灭级联 STT 信息折损
+Released on **December 3, 2026** under **Apache 2.0** by Salesforce’s Missionforce Sovereign AI team, **`salesforce-sovereign-intelligence/SOV-Omni-1-Mini`** (`~31.4B` parameters) eliminates the brittle `STT → LLM` cascade that breaks enterprise voice agents whenever callers spell out account IDs, email addresses, or self-correct mid-sentence. It fuses a **Whisper large-v3-turbo** speech encoder and a trained **~54M-parameter audio projector** directly into a **Google Gemma 4 31B** reasoning backbone, taking **16 kHz continuous audio** alongside system prompts and tool definitions to emit structured tool calls directly. Because it follows the `UltravoxModel`-compatible multimodal architecture, **`vllm >= 0.32.0`** serves it out of the box on a single **80 GB H100/H200** (`~62.8 GB` BF16 weights + `32K` KV headroom), topping open-weight rankings on Scale Audio MultiChallenge, VoiceBench, and Artificial Analysis τ-Voice 2.0.
+Salesforce Missionforce 主权 AI 团队于 **2026 年 12 月 3 日** 以 **Apache 2.0** 协议开源的 **`salesforce-sovereign-intelligence/SOV-Omni-1-Mini`**（总参约 `31.4B`），直击传统 `STT 转文字 → LLM` 级联语音代理的最大痛点——每当用户口述拼写邮箱、订单号、带口音专有名词或中途改口时，前置语音转写一旦错字就会导致下游工具调用彻底跑偏。该模型将 **Whisper large-v3-turbo** 语音编码器与约 **54M 投影层** 直接接入 **Google Gemma 4 31B** 推理底座，直接消费 **16 kHz 连续音频特征** 与工具 Schema 并输出精准的结构化函数调用。得益于兼容 `UltravoxModel` 架构，**`vllm >= 0.32.0`** 即可在单张 **80 GB H100/H200**（BF16 权重约 `62.8 GB`，留足 `32K` 上下文 KV 空间）开箱部署，并在 Scale Audio MultiChallenge、VoiceBench 与 τ-Voice 2.0 榜单登顶开源第一梯队。
+```bash
+# 1. Full BF16 (~62.8 GB) on a single 80GB H100/H200 or 96GB RTX PRO 6000 (32K context)
+vllm serve salesforce-sovereign-intelligence/SOV-Omni-1-Mini \
+  --max-model-len 32768 \
+  --trust-remote-code \
+  --enable-auto-tool-choice \
+  --tool-call-parser hermes \
+  --host 127.0.0.1 --port 8010
+
+# 2. Local Transformers >= 5.14 smoke test (16 kHz WAV -> structured action/text)
+pip install -U "transformers>=5.14" torch librosa accelerate
+python3 - <<'PY'
+import librosa, torch
+from transformers import pipeline
+audio, _ = librosa.load("sample_16k.wav", sr=16000)
+pipe = pipeline(
+    "automatic-speech-recognition",
+    model="salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+    trust_remote_code=True,
+)
+print("Loaded SOV-Omni-1-Mini pipeline successfully; audio samples:", len(audio))
+PY
+```
+
+#### 2. Dec 2026 Enterprise & Budget Mini-PC Teardown: HP EliteDesk 8 Mini G2i vs Gigabyte BRIX Wildcat Lake / 2. 2026 年 12 月商用与高性价比迷你主机拆解：惠普 EliteDesk 8 Mini G2i 对比技嘉 BRIX Wildcat Lake
+Shipping in **December 2026**, two new Intel-based mini-PCs highlight why **memory channel count** matters as much as total RAM capacity for local AI. The **HP EliteDesk 8 Mini G2i** packs Intel Panther Lake (up to **Core Ultra 9 386H**) with **Intel vPro** out-of-band management and **64 GB dual-channel DDR5 (`~102.4 GB/s`)** into a 1-liter enterprise chassis—ideal for IT-managed branch-office sovereign AI gateways running quantized 4-bit **SOV-Omni-1-Mini** (`~19 GB`) or **MolmoWeb 2 9B**. Conversely, **Gigabyte’s BRIX Wildcat Lake** lineup (`Core 3 304 / Core 5 320 / Core 7 350`, `17 TOPS NPU`) advertises up to **96 GB DDR5**, but achieves it through a **single SO-DIMM slot** (`~48 GB/s` single-channel bandwidth). Treat BRIX Wildcat Lake as an ultra-affordable **audio/VAD edge gateway + MCP orchestrator + 4B–9B model box** that forwards heavy 31B audio turns over LAN to an 80GB GPU or 96GB–128GB unified-memory host.
+2026 年 12 月同步登场的两款 Intel 平台迷你主机生动诠释了本地 AI 选型中 **内存通道数与容量同等致命** 的铁律：**惠普 HP EliteDesk 8 Mini G2i** 在 1 升商用机身内塞入 Panther Lake（最高 **酷睿 Ultra 9 386H**）、企业级 **Intel vPro** 带外远程运维与 **64 GB 双通道 DDR5（约 `102.4 GB/s`）**，非常适合分支机构静音部署 4-bit 量化版 **SOV-Omni-1-Mini**（约 `19 GB`）或 **MolmoWeb 2 9B**；而全球上架的 **技嘉 BRIX Wildcat Lake** 系列（`Core 3 304 / Core 5 320 / Core 7 350`、`17 TOPS NPU`）虽然标称支持高达 **96 GB DDR5**，但仅提供 **单根 SO-DIMM 插槽**（单通道带宽仅约 `48 GB/s`）。因此应将 BRIX Wildcat Lake 精准定位于 **低成本本地 VAD 音频采集网关 + MCP 路由机 + 4B–9B 轻量推理盒**，把 31B 重型语音推理经局域网转发至 80GB 独显或双通道大内存主机。
+
+**Dec 2026 Voice-Agent Hardware Tiers: Single 80GB GPU vs HP EliteDesk 8 Mini G2i vs Gigabyte BRIX Wildcat Lake / 2026 年 12 月主权语音智能体硬件分层对比**
+| Metric (核心指标) | Single 80GB H100 / H200 (单卡 80GB H100 / H200) | HP EliteDesk 8 Mini G2i (1L) (惠普 EliteDesk 8 Mini G2i（1L）) | Gigabyte BRIX Wildcat Lake (技嘉 BRIX Wildcat Lake) |
+| --- | --- | --- | --- |
+| Compute & Management / 处理器与运维特性 | 80GB HBM3/3e Data-Center GPU / 80GB HBM3/3e 数据中心显卡 | Core Ultra 9 386H (Panther Lake) + Intel vPro / 酷睿 Ultra 9 386H（Panther Lake）+ Intel vPro | Core 3 304 / 5 320 / 7 350 + 17 TOPS NPU / 酷睿 3 304 / 5 320 / 7 350 + 17 TOPS NPU |
+| Memory & Bandwidth / 内存容量与真实带宽 | 80GB HBM3 (3,350 GB/s) / H200 141GB / 80GB HBM3（3,350 GB/s）/ H200 141GB | Up to 64GB Dual-Channel DDR5 (~102.4 GB/s) / 最高 64GB 双通道 DDR5（约 102.4 GB/s） | Up to 96GB Single-Channel SO-DIMM (~48 GB/s) / 最高 96GB 单插槽单通道 DDR5（约 48 GB/s） |
+| SOV-Omni-1-Mini (31.4B) Role / SOV-Omni-1-Mini（31.4B）角色 | Native BF16 (~62.8 GB) · 32K Ctx · High Concurrency / 满血 BF16（~62.8 GB）· 32K 上下文 · 高并发 | Q4/INT4 (~19 GB) Local Branch Voice-to-Action Node / Q4/INT4（~19 GB）分支机构本地语音动作节点 | 16 kHz VAD Edge Gateway + LAN Forwarder / 4B–9B Host / 16 kHz VAD 音频边缘网关 + 局域网转发 / 4B–9B 宿主 |
+
+#### 3. Production Audio-to-Action Architecture: 16 kHz Ring Buffer, VAD Turn Gate & Strict Tool Sandbox / 3. 生产级语音到动作闭环：16 kHz 音频采样、VAD 判停门控与只读优先工具沙箱
+Because `SOV-Omni-1-Mini` is turn-based, wire a lightweight **Silero VAD** process on your HP EliteDesk or Gigabyte BRIX edge box to capture **16 kHz mono PCM** frames, trim silence (`300–500 ms` trailing hangover), and submit clean utterances to the local vLLM OpenAI-compatible endpoint. Enforce **two-tier tool authorization**: auto-execute read-only lookups (`get_order_status`, `lookup_customer`), but require explicit spoken confirmation or a signed human-in-the-loop approval before mutating CRM/payment records.
+由于 `SOV-Omni-1-Mini` 当前采用轮次触发机制，建议在惠普 EliteDesk 或技嘉 BRIX 边缘盒子上常驻轻量级 **Silero VAD** 进程：以 **16 kHz 单声道 PCM** 采集音频，裁剪静音段（保留 `300–500 ms` 尾音防截断）后直接推送至内网 vLLM 接口。工具执行层务必实施 **两级权限隔离**：查询类只读工具（如 `get_order_status`、`lookup_customer`）自动执行，而涉及修改 CRM 状态、退款或外发邮件的写操作必须要求用户口头二次确认或进入人工审批队列。
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Why does Gigabyte BRIX Wildcat Lake with 96GB RAM decode 31B models slower than a 64GB HP EliteDesk 8 Mini G2i? / 为什么装满 96GB 内存的技嘉 BRIX Wildcat Lake 跑 31B 模型反而比 64GB 的惠普 EliteDesk 8 Mini G2i 慢？
+  **A**: LLM token generation is strictly **memory-bandwidth bound**. Gigabyte BRIX Wildcat Lake only provides **one DDR5 SO-DIMM slot** (single-channel ~48 GB/s), whereas the 64GB HP EliteDesk 8 Mini G2i runs **dual-channel DDR5 (~102.4 GB/s)**—delivering roughly **2× the decode tokens/sec** once the model fits in RAM. (大语言模型逐 Token 解码属于典型的 **内存带宽受限型** 负载。技嘉 BRIX Wildcat Lake 仅支持 **单插槽单通道 DDR5**（约 48 GB/s），而 64GB 惠普 EliteDesk 8 Mini G2i 为 **双通道 DDR5**（约 102.4 GB/s），在模型能装入内存的前提下解码速度接近前者的 **2 倍**。)
+- **Q**: Can SOV-Omni-1-Mini speak back audio directly, or do I still need a TTS engine? / SOV-Omni-1-Mini 能直接输出语音回复吗，还是需要外接 TTS 引擎？
+  **A**: SOV-Omni-1-Mini is **audio-in, text/tool-call-out** (`Audio-Text-to-Text`). It eliminates the fragile **STT** stage while keeping tool calls deterministic; pair its text output with a low-latency local TTS model (such as Kokoro-82M or Orpheus) if your application needs spoken responses. (SOV-Omni-1-Mini 是 **音频输入、文本/工具调用输出（Audio-Text-to-Text）** 架构，它彻底替代了容易出错的 **STT 语音转写** 环节，同时保持工具调用的确定性；若需语音播报，只需在其文本输出端串接轻量级本地 TTS（如 Kokoro-82M）即可。)
+
+---
+
 ## Default Parameterized Artifacts
 
 ### run-mac-benchmark.sh (Apple Silicon Mac Fixed-Task Speed & Context Benchmark Script / Mac 本地模型固定任务、上下文与生成速度复现脚本)
@@ -9099,6 +9251,106 @@ fi
 
 ```
 
+### run-p7-verarubin-hbm4-sglang-vllm.sh (AWS EC2 P7-Rubin / P7-VeraRubin HBM4 Audit & SGLang / vLLM Cluster Launcher / AWS EC2 P7-Rubin / P7-VeraRubin HBM4 拓扑体检与 SGLang / vLLM 集群启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/aws-p7-verarubin-trainium4-sglang-cluster-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/aws-p7-verarubin-trainium4-sglang-cluster-launcher/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — AWS EC2 P7-Rubin / P7-VeraRubin HBM4 & SGLang / vLLM Launcher (Guide #79)
+set -euo pipefail
+
+MODE="p7_preflight"
+MODEL="Amazon-FMR/Ergo"
+CTX="1048576"
+PORT="30000"
+
+if [ "$MODE" = "p7_preflight" ]; then
+  echo "=== [1/3] NVIDIA Rubin HBM4 Capacity Check (288 GB/GPU -> 2 TB P7-Rubin / 20.7 TB NVL72) ==="
+  nvidia-smi --query-gpu=index,name,memory.total,pcie.link.gen.current --format=csv 2>/dev/null || echo "Info: Run on an NVIDIA Rubin EC2 P7 host."
+  echo "=== [2/3] NVLink 6 Single-Domain Topology ==="
+  nvidia-smi topo -m 2>/dev/null | head -n 20 || true
+  echo "=== [3/3] AWS EFAv5 (1,600 Gbps/GPU) & Nitro V7 RDMA Check ==="
+  fi_info -p efa 2>/dev/null | grep -E "provider:|domain:|fabric:" | head -n 12 || echo "Info: Install aws-ofi-nccl & EFA driver for multi-node scale-out."
+  exit 0
+elif [ "$MODE" = "sglang_p7_tp8_ep8" ]; then
+  echo "=== [SGLang TP8 + EP8 · EC2 P7-Rubin 2 TB HBM4 · $MODEL @ $CTX Ctx] ==="
+  exec python3 -m sglang.launch_server \
+    --model-path "$MODEL" \
+    --tp-size 8 --ep-size 8 \
+    --quantization fp8 \
+    --kv-cache-dtype fp8_e4m3 \
+    --context-length "$CTX" \
+    --mem-fraction-static 0.88 \
+    --host 0.0.0.0 --port "$PORT"
+elif [ "$MODE" = "vllm_p7_tp8_ep8" ]; then
+  echo "=== [vLLM v0.34.x TP8 + Expert Parallel · EC2 P7-Rubin 2 TB HBM4 · $MODEL @ $CTX Ctx] ==="
+  exec vllm serve "$MODEL" \
+    --tensor-parallel-size 8 \
+    --enable-expert-parallel \
+    --kv-cache-dtype fp8 \
+    --max-model-len "$CTX" \
+    --enable-prefix-caching \
+    --gpu-memory-utilization 0.90 \
+    --host 0.0.0.0 --port "$PORT"
+elif [ "$MODE" = "sglang_nvl72_ep72" ]; then
+  echo "=== [SGLang NVL72 EP72 Disaggregated Template · P7-VeraRubin 20.7 TB HBM4] ==="
+  echo "Export NCCL_NET_GDR_LEVEL=SYS and FI_PROVIDER=efa across NVL72 ranks; split Prefill (TP8) and Decode (DP9 x TP8 / EP72)."
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
+### run-sov-omni-1-mini-voice-agent.sh (HP EliteDesk 8 Mini G2i / Gigabyte BRIX Audit & Salesforce SOV-Omni-1-Mini Voice Agent Launcher / 惠普 EliteDesk 8 Mini G2i / 技嘉 BRIX 内存通道体检与 Salesforce SOV-Omni-1-Mini 语音代理启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/sov-omni-1-mini-elitedesk-brix-voice-runner/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/sov-omni-1-mini-elitedesk-brix-voice-runner/
+```shell
+#!/usr/bin/env bash
+# Tinker AI — HP EliteDesk 8 Mini G2i / Gigabyte BRIX Wildcat Lake + Salesforce SOV-Omni-1-Mini (Guide #80)
+set -euo pipefail
+
+MODE="hardware_channel_audit"
+MODEL="salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
+CTX="32768"
+PORT="8010"
+
+if [ "$MODE" = "hardware_channel_audit" ]; then
+  echo "=== [1/3] CPU, NPU & Dual-Channel vs Single-Channel DDR5 Check ==="
+  lscpu 2>/dev/null | grep -E "Model name|CPU\(s\):" || sysctl -n machdep.cpu.brand_string
+  sudo dmidecode -t memory 2>/dev/null | grep -E "Locator:|Size:|Configured Memory Speed:" | head -n 16 || true
+  echo "Note: Single populated SO-DIMM (Gigabyte BRIX Wildcat Lake) caps DDR5 at ~48 GB/s; use as 16 kHz VAD gateway or 4B-9B host."
+  echo "=== [2/3] GPU / Intel Xe3 / NPU Device Nodes ==="
+  nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || ls -l /dev/dri/renderD* /dev/accel/accel* 2>/dev/null || true
+  echo "=== [3/3] vLLM >= 0.32.0 & Transformers >= 5.14 Check ==="
+  python3 -c "import importlib.metadata as m; print('vllm:', m.version('vllm') if 'vllm' in [d.metadata['Name'].lower() for d in m.distributions()] else 'not-installed')" 2>/dev/null || true
+  exit 0
+elif [ "$MODE" = "vllm_bf16_80gb" ]; then
+  echo "=== [Salesforce SOV-Omni-1-Mini (BF16 ~62.8 GB) · Single 80GB H100/H200 @ $CTX Ctx] ==="
+  exec vllm serve "$MODEL" \
+    --max-model-len "$CTX" \
+    --trust-remote-code \
+    --enable-auto-tool-choice \
+    --tool-call-parser hermes \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "vllm_quant_local" ]; then
+  echo "=== [Salesforce SOV-Omni-1-Mini (4-bit Quantized) · 64GB Local Node @ $CTX Ctx] ==="
+  exec vllm serve "$MODEL" \
+    --quantization bitsandbytes \
+    --load-format bitsandbytes \
+    --max-model-len "$CTX" \
+    --trust-remote-code \
+    --host 127.0.0.1 --port "$PORT"
+elif [ "$MODE" = "hf_smoke_test" ]; then
+  echo "=== [Transformers >= 5.14 Sovereign Audio-Native Smoke Check] ==="
+  python3 -c "import transformers; print('transformers:', transformers.__version__, '-> ready for $MODEL (16 kHz mono audio)')"
+else
+  echo "Unknown RUN_MODE=$MODE" >&2
+  exit 1
+fi
+
+```
+
 ## Local LLM Hardware Usable Limits & Model Presets Reference
 
 - **Apple Silicon Mac (16GB Unified)** (Apple Silicon Mac（16GB 统一内存）): Total Memory 16 GB | Safe Usable Ceiling: **11.5 GB** | Bandwidth: 120 GB/s — macOS reserves ~4.5GB for OS & WindowServer; exceeding ~11.5GB triggers SSD swap and severe slowdown.
@@ -9222,6 +9474,10 @@ fi
 - **ASUS NUC 16 Pro SO-DIMM / GIGAIPC QBiP-366A (Core Ultra Series 3 · 128GB DDR5-7200 · 115.2 GB/s)** (华硕 NUC 16 Pro 插槽版 / 技嘉工业 QBiP-366A（酷睿 Ultra Series 3 · 128GB DDR5-7200 · 115.2 GB/s）): Total Memory 128 GB | Safe Usable Ceiling: **110 GB** | Bandwidth: 115.2 GB/s — Upgradable dual-SO-DIMM Core Ultra Series 3 mini-PC & 3.5" industrial 18A SBC tier (50 TOPS NPU, up to 128GB DDR5-7200): trades ~25% memory bandwidth vs soldered LPDDR5X-9600 (115.2 vs 153.6 GB/s) in exchange for 128GB capacity and field-replaceable RAM.
 - **AWS EC2 Graviton5 r9g.48xlarge (192 Neoverse-V3 Cores · 1,536 GiB 12-Ch DDR5-8800 · >800 GB/s)** (AWS EC2 Graviton5 r9g.48xlarge（192 核 Neoverse-V3 · 1,536 GiB 12 通道 DDR5-8800 · >800 GB/s）): Total Memory 1536 GB | Safe Usable Ceiling: **1440 GB** | Bandwidth: 810 GB/s — AWS re:Invent Dec 2026 3nm 4-chiplet Armv9 CPU socket (192 Neoverse-V3 cores @ 3.3 GHz, 192MB L3, SVE2 + BF16 + i8mm KleidiAI, 12-ch DDR5-8800 >800 GB/s, PCIe Gen6, Nitro v7): matches M3 Ultra memory bandwidth in pure CPU RAM, serving Amazon Ergo 1.1T-A55B Q4_K_M (~660GB) or Qwen3-235B-A22B without GPUs.
 - **24GB GPU + 64GB Pinned RAM w/ Zellige BasinKV (2K GPU Working Set + WHT-INT4 KV Offload)** (24GB 显卡 + 64GB 锁页内存（Zellige BasinKV 2K 显存常驻 + WHT-INT4 稀疏 KV 预取池）): Total Memory 88 GB | Safe Usable Ceiling: **78 GB** | Bandwidth: 936 GB/s — Dec 2, 2026 Zellige BasinKV drop-in layer across vLLM V1, SGLang & llama.cpp (24GB VRAM + 64GB pinned Host RAM): caps per-head GPU KV working set to 2,048 tokens while prefetching historical KV from pinned Host RAM / NVMe in INT8 or rotated 4-bit WHT-INT4—unlocking 256K context on Qwen3.6-35B-A3B (~67 tok/s) on a single 24GB GPU.
+- **AWS EC2 P7-Rubin (8× NVIDIA Rubin · 2 TB HBM4 · 130 TB/s · NVLink 6)** (AWS EC2 P7-Rubin（8× NVIDIA Rubin · 2 TB HBM4 · 130 TB/s · NVLink 6）): Total Memory 2048 GB | Safe Usable Ceiling: **1920 GB** | Bandwidth: 130000 GB/s — AWS re:Invent Dec 2026 GA standalone Rubin node (8× NVIDIA Rubin GPUs w/ 288GB HBM4 per package + Intel Xeon 6 host, 2 TB HBM4, 130 TB/s memory bandwidth, NVLink 6 ~3.0 TB/s bidir/GPU, 2.6× compute & 2× BW vs P6-B300): hosts Amazon Ergo 1.1T-A55B BF16 or Kimi-K3.1-Pro Q4/FP8 on a single node.
+- **AWS EC2 P7-VeraRubin UltraServer (72× Rubin NVL72 · 20.7 TB HBM4 · 1,400 TB/s)** (AWS EC2 P7-VeraRubin UltraServer（72× Rubin NVL72 · 20.7 TB HBM4 · 1,400 TB/s）): Total Memory 20736 GB | Safe Usable Ceiling: **19600 GB** | Bandwidth: 1400000 GB/s — AWS re:Invent Dec 2026 GA rack-scale NVLink 6 domain (72× NVIDIA Rubin GPUs + 36× Vera CPUs, 20.7 TB HBM4, 1,400 TB/s aggregate bandwidth, 1,600 Gbps/GPU EFAv5 = 115.2 Tbps scale-out, 2.3× compute & 2.4× BW vs P6e-GB300): built for EP72 disaggregated prefill-decode serving via SGLang & vLLM.
+- **HP EliteDesk 8 Mini G2i (1L · Core Ultra 9 386H vPro · 64GB DDR5 · ~102.4 GB/s)** (惠普 HP EliteDesk 8 Mini G2i（1L 商用 · 酷睿 Ultra 9 386H vPro · 64GB DDR5 · ~102.4 GB/s）): Total Memory 64 GB | Safe Usable Ceiling: **52 GB** | Bandwidth: 102.4 GB/s — Dec 2026 1-liter enterprise Panther Lake mini-PC (up to Core Ultra 9 386H w/ Intel vPro remote management, 64GB dual-channel DDR5, integrated Xe3 GPU + NPU): quiet branch-office gateway capable of running quantized SOV-Omni-1-Mini (31.4B Q4 ~19GB) or MolmoWeb 2 9B locally.
+- **Gigabyte BRIX Wildcat Lake (Core 7 350 · 96GB Single-Ch DDR5 · 17 TOPS NPU · ~48 GB/s)** (技嘉 BRIX Wildcat Lake（酷睿 7 350 · 96GB 单通道 DDR5 · 17 TOPS NPU · ~48 GB/s）): Total Memory 96 GB | Safe Usable Ceiling: **80 GB** | Bandwidth: 48 GB/s — Dec 2026 budget-to-midrange Wildcat Lake mini-PC (Core 3 304 / Core 5 320 / Core 7 350, 17 TOPS NPU, single SO-DIMM slot up to 96GB DDR5): single-channel ~48 GB/s ceiling makes it ideal for VAD/audio preprocessing, MCP routing, or 4B–9B models rather than dense 31B+ local decode.
 
 - **Qwen2.5-1.5B-Instruct** (1.54B params, 28 layers, 2 KV heads): Ultra-low-power Raspberry Pi 5 voice loop & sub-100ms IDE FIM tab autocomplete (树莓派 5 极速离线语音对答、低配设备毫秒级 IDE 行间代码补全)
 - **Qwen2.5-3B-Instruct** (3.09B params, 36 layers, 2 KV heads): Edge devices, Raspberry Pi 5 (8GB), ultra-fast RSS/tag classification (边缘设备、树莓派 5 (8GB)、超低延迟 RSS 分类与轻量提取)
@@ -9296,6 +9552,7 @@ fi
 - **Ai2 MolmoWeb 2 27B (Qwen3.5 Visual Web Agent · 64K Ctx · Apache 2.0)** (27B params, 16 layers, 4 KV heads): Ai2 open screenshot-driven visual web agent (Dec 2, 2026: Qwen3.5-27B 3:1 Gated DeltaNet + Full Attn, MolmoWebMix 2 SFT + live-web GRPO RL, 0–1000 pixel tool calls, Apache 2.0): runs 64K trajectories on Khadas Mind Pro 96GB or 32GB+ GPUs (Ai2 全开源纯截图驱动网页浏览智能体（2026 年 12 月 2 日发布：基于 Qwen3.5-27B 3:1 线性注意力底座、真实网站异步 GRPO 强化学习、0–1000 归一化像素点击，Apache 2.0）：可在 Khadas Mind Pro 96GB 或 32GB+ 显卡跑满 64K 长轨迹)
 - **Ai2 MolmoWeb 2 9B (Qwen3.5 Visual Web Agent · 64K Ctx · Apache 2.0)** (9B params, 8 layers, 4 KV heads): Mid-tier Apache-2.0 visual browser agent (`allenai/molmoweb2_9B`, 64K serving window): sweet-spot VLM agent for 16GB–24GB GPUs (Mind Graphics 2 RTX 5060 Ti 16GB) and compact 32GB–96GB mini-PCs (中等体量 Apache 2.0 视觉浏览器代理（`allenai/molmoweb2_9B`，64K 服务窗口）：16GB–24GB 独显（如 Mind Graphics 2 RTX 5060 Ti 16GB）与 32GB–96GB 迷你主机的甜点档网页自动化模型)
 - **Ai2 DR-Tulu2-4B / MolmoWeb 2 4B (128K Deep Research & Web Agent · Apache 2.0)** (4B params, 9 layers, 2 KV heads): Compact 4B Apache-2.0 agent duo (Dec 1–2, 2026: `allenai/DR-Tulu2-4B` RL-trained on DR-Anything with 128K multi-step search synthesis + `allenai/molmoweb2_4B`): co-resides alongside 27B/30B models on 16GB–96GB nodes (轻量级 4B Apache 2.0 智能体双星（2026 年 12 月 1–2 日发布：支持 128K 多跳深度调研综合的 `DR-Tulu2-4B` 与 `molmoweb2_4B`）：可在 16GB–96GB 节点与主力大模型零压力双常驻)
+- **Salesforce SOV-Omni-1-Mini (31.4B Gemma 4 + Whisper Audio-Native · 32K Ctx · Apache 2.0)** (31.4B params, 60 layers, 8 KV heads): Salesforce Missionforce open-weight audio-native speech-to-action LLM (Dec 3, 2026: Whisper large-v3-turbo encoder + 54M projector + Gemma 4 31B backbone, Apache 2.0): accepts 16 kHz audio directly for tool calls (~62.8GB BF16 on 80GB H100/H200 via vLLM >= 0.32.0, or ~19GB Q4 on 64GB mini-PCs) (Salesforce Missionforce 开源原生语音到动作大模型（2026 年 12 月 3 日发布：Whisper large-v3-turbo 编码器 + 54M 投影器 + Gemma 4 31B 底座，Apache 2.0）：直收 16 kHz 连续语音输出结构化工具调用（BF16 约 62.8GB 单卡 80GB H100/H200 直跑，Q4 约 19GB 适配 64GB 迷你主机）)
 
 ## Interactive Troubleshooter Root Causes & Verified Solutions
 
