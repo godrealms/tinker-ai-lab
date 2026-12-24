@@ -6,6 +6,7 @@ IFACE="enp1s0f0np0"
 HEAD_IP="192.168.10.1"
 MODEL="Qwen/Qwen3-235B-A22B-FP8"
 PP_SIZE="2"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Flushing Linux VFS Page Cache on GB10 128GB Unified Memory ==="
 sync && echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
@@ -33,4 +34,4 @@ python3 -m vllm.entrypoints.openai.api_server \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.88 \
   --enable-prefix-caching \
-  --host 0.0.0.0 --port 8000
+  --host "$HOST" --port 8000

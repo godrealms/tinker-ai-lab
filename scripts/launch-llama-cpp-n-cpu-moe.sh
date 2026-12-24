@@ -6,6 +6,7 @@ MODEL="./models/Qwen3-30B-A3B-Q4_K_M.gguf"
 NCMOE="16"
 THREADS="12"
 CTX="32768"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Checking GPU Free VRAM & PCIe Link State ==="
 if command -v nvidia-smi >/dev/null 2>&1; then
@@ -22,4 +23,4 @@ echo "=== [3/3] Starting Hybrid MoE Server (-ngl 99 --n-cpu-moe $NCMOE, Attentio
   --n-cpu-moe "$NCMOE" \
   -fa -ctk q8_0 -ctv q8_0 \
   -c "$CTX" -t "$THREADS" \
-  --host 0.0.0.0 --port 8080
+  --host "$HOST" --port 8080

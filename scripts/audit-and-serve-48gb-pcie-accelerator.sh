@@ -6,6 +6,7 @@ MODE="cuda48g"
 MODEL="Qwen/Qwen3.6-35B-A3B-FP8"
 PL_WATTS="350"
 PORT="8000"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Enumerating PCIe Gen4/Gen5 Link Width, Airflow & BAR Mapping ==="
 lspci -nn | grep -iE "VGA|3D|Processing|Furiosa|Huawei" || true
@@ -16,7 +17,7 @@ if [ "$MODE" = "furiosa" ]; then
   echo "Note: Ensure chassis airflow keeps passive RNGD die < 78C under sustained prefill!"
   echo "=== [3/3] Launching furiosa-llm OpenAI Server on port $PORT ==="
   furiosa-llm serve "$MODEL" \
-    --host 0.0.0.0 \
+    --host "$HOST" \
     --port "$PORT"
 elif [ "$MODE" = "cuda48g" ]; then
   echo "=== [2/3] Auditing Clamshell RTX 4090 48GB Blower & Clamping Power to ${PL_WATTS}W ==="
@@ -29,7 +30,7 @@ elif [ "$MODE" = "cuda48g" ]; then
     --max-model-len 65536 \
     --gpu-memory-utilization 0.92 \
     --enable-prefix-caching \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "ascend" ]; then
   echo "=== [2/3] Auditing Huawei Atlas 300I Duo (2x 48GB Ascend 310P Dies) via npu-smi ==="
   npu-smi info

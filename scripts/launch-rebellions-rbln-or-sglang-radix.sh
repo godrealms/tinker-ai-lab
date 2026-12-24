@@ -6,6 +6,7 @@ MODE="sglang_radix"
 MODEL="Qwen/Qwen3.6-35B-A3B"
 TP="1"
 PORT="30000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "sglang_radix" ]; then
   echo "=== [SGLang Mode] Launching RadixAttention + FP8 KV Cache + Eagle-3/MTP Server on Port $PORT ==="
@@ -17,7 +18,7 @@ if [ "$MODE" = "sglang_radix" ]; then
     --context-length 65536 \
     --mem-fraction-static 0.88 \
     --chunked-prefill-size 8192 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "vllm_apc" ]; then
   echo "=== [vLLM Mode] Launching PagedAttention + Automatic Prefix Caching + FP8 KV on Port $PORT ==="
   vllm serve "$MODEL" \
@@ -26,7 +27,7 @@ elif [ "$MODE" = "vllm_apc" ]; then
     --kv-cache-dtype fp8 \
     --max-model-len 65536 \
     --gpu-memory-utilization 0.90 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "rbln_npu" ]; then
   echo "=== [Rebellions NPU Mode] Auditing ATOM-Max (64GB 4-Die RBLN-CA25) via rbln-smi ==="
   rbln-smi
@@ -46,7 +47,7 @@ elif [ "$MODE" = "rbln_npu" ]; then
     --device rbln \
     --max-num-seqs 4 \
     --max-model-len 32768 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 else
   echo "Unknown ENGINE_MODE=$MODE (expected: sglang_radix | vllm_apc | rbln_npu)" >&2
   exit 1

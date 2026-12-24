@@ -3,7 +3,7 @@
 > **Official Website**: [https://tinker-ai.com/](https://tinker-ai.com/) | **中文官网**: [https://tinker-ai.com/zh/](https://tinker-ai.com/zh/)
 > **GitHub Pages Directory**: [https://godrealms.github.io/tinker-ai-lab/](https://godrealms.github.io/tinker-ai-lab/)
 
-This repository hosts the downloadable user-side shell scripts, Docker Compose templates, and n8n workflow JSONs referenced in the **106 public guides** on **[Tinker AI Lab (tinker-ai.com)](https://tinker-ai.com/)**, along with a complete bilingual index of our public online tools and hardware/model benchmarks.
+This repository hosts the downloadable user-side shell scripts, Docker Compose templates, and n8n workflow JSONs referenced in the **108 public guides** on **[Tinker AI Lab (tinker-ai.com)](https://tinker-ai.com/)**, along with a complete bilingual index of our public online tools and hardware/model benchmarks.
 
 ---
 
@@ -11,9 +11,9 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 
 | Tool | English URL | 中文版入口 | Description |
 | :--- | :--- | :--- | :--- |
-| **Local LLM VRAM & KV Cache Calculator** | [Open Calculator](https://tinker-ai.com/tools/vram-calculator/) | [打开显存计算器](https://tinker-ai.com/zh/tools/vram-calculator/) | Calculate GGUF (`Q4_K_M`, `Q5_K_M`, `Q8_0`) & `FP16` weights + context window KV cache across **107 model presets** and **161 hardware profiles** |
+| **Local LLM VRAM & KV Cache Calculator** | [Open Calculator](https://tinker-ai.com/tools/vram-calculator/) | [打开显存计算器](https://tinker-ai.com/zh/tools/vram-calculator/) | Calculate GGUF (`Q4_K_M`, `Q5_K_M`, `Q8_0`) & `FP16` weights + context window KV cache across **110 model presets** and **165 hardware profiles** |
 | **Interactive AI Troubleshooter** | [Open Troubleshooter](https://tinker-ai.com/tools/troubleshooter/) | [打开排障决策树](https://tinker-ai.com/zh/tools/troubleshooter/) | **13** step-by-step diagnostic decision trees for local LLM networking, VRAM OOM, SSE stream drops, RoCEv2 rings, and NPU/GPU traps |
-| **Parameterized Config Workbench** | [Open Workbench](https://tinker-ai.com/artifacts/) | [打开配置工作台](https://tinker-ai.com/zh/artifacts/) | Customize ports, models, and paths across **106 verified configs** directly in your browser before downloading |
+| **Parameterized Config Workbench** | [Open Workbench](https://tinker-ai.com/artifacts/) | [打开配置工作台](https://tinker-ai.com/zh/artifacts/) | Customize ports, models, and paths across **108 verified configs** directly in your browser before downloading |
 
 ---
 
@@ -25,7 +25,7 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 
 ---
 
-## 3. All 106 Public Guides & Companion Scripts
+## 3. All 108 Public Guides & Companion Scripts
 
 | # | English Guide | 中文实测指南 | Companion Script (`scripts/`) | Online Customizer |
 | :-: | :--- | :--- | :--- | :--- |
@@ -135,6 +135,8 @@ This repository hosts the downloadable user-side shell scripts, Docker Compose t
 | **104** | [2026 Local AI Stack CVE Hardening Playbook: Patching vLLM CVE-2026-149677 (GPU IPC OOM), Open WebUI CVE-2026-70482 (OAuth ATO), llama.cpp CVE-2026-43632 (Idle UAF) & Ollama CVE-2026-7482](https://tinker-ai.com/guides/local-ai-runtime-cve-hardening-vllm-149677-openwebui-70482-llamacpp-43632-ollama-7482/) | [2026 本地 AI 推理栈高危 CVE 加固排障实战：一文修复 vLLM CVE-2026-149677（显存池绕过 OOM）、Open WebUI CVE-2026-70482（OAuth 接管）、llama.cpp CVE-2026-43632（空闲 UAF）与 Ollama CVE-2026-7482](https://tinker-ai.com/zh/guides/local-ai-runtime-cve-hardening-vllm-149677-openwebui-70482-llamacpp-43632-ollama-7482/) | [`audit-local-ai-stack-cves-2026.sh`](scripts/audit-local-ai-stack-cves-2026.sh) | [Customize](https://tinker-ai.com/artifacts/local-ai-stack-cve-2026-hardening-auditor/) |
 | **105** | [Ollama v0.40.25 (MLX Draft-Ahead & b13494), ACEMAGIC F9A Pro 192GB, Minisforum N5 Max AI NAS & Kimi K3.2 Flash Planning (Dec 2026)](https://tinker-ai.com/guides/ollama-04025-mlx-draft-ahead-acemagic-f9a-pro-192gb-and-minisforum-n5-max-ai-nas/) | [2026 年 12 月本地引擎与 128GB–192GB 主机实战：Ollama v0.40.25（MLX Draft-Ahead 与 b13494）、ACEMAGIC F9A Pro（192GB）、铭凡 N5 Max AI NAS 与 Kimi K3.2 Flash 规划](https://tinker-ai.com/zh/guides/ollama-04025-mlx-draft-ahead-acemagic-f9a-pro-192gb-and-minisforum-n5-max-ai-nas/) | [`run-ollama-04025-f9a-pro-n5-max.sh`](scripts/run-ollama-04025-f9a-pro-n5-max.sh) | [Customize](https://tinker-ai.com/artifacts/ollama-04025-f9a-pro-n5-max-launcher/) |
 | **106** | [Hardening Self-Hosted AI Stacks Against RCE & SSRF: SGLang CVE-2026-3059/3060, Ollama CVE-2026-108836, Open WebUI CVE-2026-34222 & vLLM CVE-2026-22778](https://tinker-ai.com/guides/local-ai-rce-ssrf-hardening-sglang-3059-3060-ollama-108836-openwebui-34222-vllm-22778/) | [自托管 AI 推理栈高危 RCE 与 SSRF 加固排障实战：修复 SGLang CVE-2026-3059/3060、Ollama CVE-2026-108836、Open WebUI CVE-2026-34222 与 vLLM CVE-2026-22778](https://tinker-ai.com/zh/guides/local-ai-rce-ssrf-hardening-sglang-3059-3060-ollama-108836-openwebui-34222-vllm-22778/) | [`audit-sglang-ollama-openwebui-vllm-rce.sh`](scripts/audit-sglang-ollama-openwebui-vllm-rce.sh) | [Customize](https://tinker-ai.com/artifacts/local-ai-rce-ssrf-cve-auditor/) |
+| **107** | [Z.ai GLM-5.4 (754B Loop Transformer) Self-Hosting, Chuwi UniBox AI495 Pro / BOSGAME M5 Max (192GB) & llama.cpp OpenVINO NPU Guide](https://tinker-ai.com/guides/glm-54-754b-loop-transformer-vllm-sglang-chuwi-unibox-ai495-pro-and-openvino-llamacpp-npu/) | [2026 年 12 月下旬旗舰循环 MoE 与迷你主机/端侧 NPU 实战：Z.ai GLM-5.4（754B Loop Transformer）、驰为 UniBox AI495 Pro / BOSGAME M5 Max（192GB）与 llama.cpp OpenVINO NPU](https://tinker-ai.com/zh/guides/glm-54-754b-loop-transformer-vllm-sglang-chuwi-unibox-ai495-pro-and-openvino-llamacpp-npu/) | [`run-glm54-loop-or-unibox495-openvino-npu.sh`](scripts/run-glm54-loop-or-unibox495-openvino-npu.sh) | [Customize](https://tinker-ai.com/artifacts/glm54-loop-unibox495-openvino-npu-launcher/) |
+| **108** | [Multi-User AI Gateway, /dev/shm Multimodal Cache & RAG IDOR Hardening: LiteLLM CVE-2026-35030/35029, vLLM CVE-2026-115912, Open WebUI CVE-2026-45402 & Ollama CVE-2026-85180](https://tinker-ai.com/guides/ai-gateway-shm-idor-hardening-litellm-35030-35029-vllm-115912-openwebui-45402-ollama-85180/) | [多租户 AI 网关、共享内存缓存与知识库越权加固排障实战：修复 LiteLLM CVE-2026-35030/35029、vLLM CVE-2026-115912、Open WebUI CVE-2026-45402 与 Ollama CVE-2026-85180](https://tinker-ai.com/zh/guides/ai-gateway-shm-idor-hardening-litellm-35030-35029-vllm-115912-openwebui-45402-ollama-85180/) | [`audit-litellm-vllm-shm-openwebui-idor.sh`](scripts/audit-litellm-vllm-shm-openwebui-idor.sh) | [Customize](https://tinker-ai.com/artifacts/ai-gateway-shm-idor-cve-auditor/) |
 
 ---
 

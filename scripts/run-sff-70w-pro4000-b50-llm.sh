@@ -5,6 +5,7 @@ set -euo pipefail
 MODEL="./models/Qwen3-30B-A3B-Q4_K_M.gguf"
 CTX="32768"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Probing PCIe Slot Power, ECC State & Accelerator Backend ==="
 if command -v nvidia-smi >/dev/null 2>&1; then
@@ -27,4 +28,4 @@ echo "=== [3/3] Starting Low-Power 24/7 HomeLab llama-server on Port $PORT ==="
   -ngl 99 -fa \
   -ctk q8_0 -ctv q8_0 \
   -c "$CTX" \
-  --host 0.0.0.0 --port "$PORT"
+  --host "$HOST" --port "$PORT"

@@ -5,13 +5,14 @@ set -euo pipefail
 PLATFORM="hailo10h"
 MODEL_TAG="qwen2.5-instruct:1.5b"
 PORT="11434"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing Edge Accelerator Platform: $PLATFORM ==="
 if [ "$PLATFORM" = "hailo10h" ]; then
   lspci | grep -i "Hailo" || echo "[WARN] Hailo-10H not detected on PCIe bus!"
   hailortcli fw-control identify || true
   echo "=== [2/3] Starting hailo-ollama on Dedicated 8GB NPU RAM (Port $PORT) ==="
-  HAILO_OLLAMA_HOST="0.0.0.0:$PORT" hailo-ollama serve &
+  HAILO_OLLAMA_HOST="${HOST}:$PORT" hailo-ollama serve &
   sleep 2
   curl -sS "http://127.0.0.1:$PORT/api/tags" || true
 elif [ "$PLATFORM" = "rk3588" ]; then

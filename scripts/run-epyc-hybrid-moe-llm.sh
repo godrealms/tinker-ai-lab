@@ -6,6 +6,7 @@ ENGINE="ik_llama"
 MODEL_PATH="/mnt/nvme/models/DeepSeek-R1-671B-IQ4_XS.gguf"
 THREADS="32"
 CTX="32768"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing NUMA Topology & Disabling Linux Auto-NUMA Thrashing ==="
 sudo sysctl -w kernel.numa_balancing=0 >/dev/null || true
@@ -31,5 +32,5 @@ else
     -ot "blk\.[0-9]+\.ffn_.*_exps\.weight=CPU" \
     -fa -ctk q8_0 -ctv q8_0 \
     -c "$CTX" -t "$THREADS" \
-    --host 0.0.0.0 --port 8080
+    --host "$HOST" --port 8080
 fi

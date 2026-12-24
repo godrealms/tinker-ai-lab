@@ -6,6 +6,7 @@ MODEL="./models/Qwen3.5-35B-A3B-Q4_K_M.gguf"
 CTX="131072"
 WIRED="55296"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing Host Memory Ceiling (Apple Silicon Metal vs Linux CUDA) ==="
 if [ "$(uname -s)" = "Darwin" ]; then
@@ -29,4 +30,4 @@ echo "=== [3/3] Starting llama-server (Context=$CTX, --jinja & --cache-reuse pre
   -ngl 99 --jinja --cache-reuse 256 \
   -fa -ctk q8_0 -ctv q8_0 \
   -c "$CTX" -ub 2048 -b 2048 \
-  --host 0.0.0.0 --port "$PORT"
+  --host "$HOST" --port "$PORT"

@@ -7,6 +7,7 @@ MODEL="Qwen/Qwen3-235B-A22B-FP8"
 KV_DIR="/mnt/trusta-t7p5-kv"
 DRAM_GB="192"
 PORT="8100"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [SC26 Storage & Accelerator Audit] Checking PCIe Gen5 NVMe Links & CPU AMX ==="
 lspci -vv 2>/dev/null | grep -E 'Non-Volatile|LnkSta:' | head -n 16 || true
@@ -26,14 +27,14 @@ if [ "$MODE" = "trusta_tiered_kv_vllm" ]; then
     --enable-prefix-caching \
     --gpu-memory-utilization 0.90 \
     --kv-transfer-config '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}' \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "disagg_prefill_node" ]; then
   echo "=== [Disaggregated Prefill Node] Serving Compute-Bound Prefill Producer on Port $PORT ==="
   exec vllm serve "$MODEL" \
     --max-model-len 131072 \
     --gpu-memory-utilization 0.92 \
     --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer"}' \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "disagg_decode_htx301" ]; then
   echo "=== [MiTAC G4520G6 + 8x Skymizer HTX301-4S] Auditing 32x PCIe Decode Endpoints (4x HTX301 per Card) ==="
   HTX_COUNT="$(lspci | grep -ciE 'Skymizer|HTX301' || true)"

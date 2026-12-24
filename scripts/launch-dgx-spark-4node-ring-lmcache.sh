@@ -7,6 +7,7 @@ HEAD_IP="10.10.12.1"
 MODEL="deepseek-ai/DeepSeek-V4.1-Flash-NVFP4"
 KV_DIR="/nvme/lmcache_gds"
 MAX_GB="512"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Auditing ConnectX-7 200GbE Ring MTU 9000, Diagonal IP Forwarding & GDS ==="
 IFS=',' read -ra DEV_ARR <<< "$IFACES"
@@ -40,4 +41,4 @@ exec vllm serve "$MODEL" \
   --quantization nvfp4 \
   --max-model-len 131072 \
   --kv-transfer-config '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}' \
-  --host 0.0.0.0 --port 8000
+  --host "$HOST" --port 8000

@@ -6,6 +6,7 @@ MODEL_DIR="/mnt/nvme-raid0/MiniMax-M4-NVFP4"
 KV_DIR="/mnt/nvme-kv-tier"
 DIST_ADDR="10.90.0.1:29500"
 PORT="8000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "audit" ]; then
   echo "=== [1/4] Arm Vera CPU + RTX PRO 6000 Blackwell 96GB GDDR7 Topology ==="
@@ -45,7 +46,7 @@ elif [ "$MODE" = "sglang_mflashkv_2node" ]; then
     --mem-fraction-static 0.88 \
     --enable-hierarchical-cache \
     --hicache-storage-backend file \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 else
   echo "Unknown RUN_MODE=$MODE" >&2
   exit 1

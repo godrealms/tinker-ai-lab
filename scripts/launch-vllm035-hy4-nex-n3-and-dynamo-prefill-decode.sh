@@ -33,7 +33,8 @@ if [ "$MODE" = "audit" ]; then
   exit 0
 elif [ "$MODE" = "serve_hy4" ]; then
   echo "=== [vLLM v0.35.0 / Hy4 · Tencent Hy4-FP8 770B-A49B (FLASHMLA_SPARSE + DFly2)] ==="
-  exec docker run --rm --name vllm-hy4 --gpus all --privileged --ipc=host \
+  # For multi-node RoCEv2 RDMA, pass --device=/dev/infiniband explicitly instead of --privileged
+  exec docker run --rm --name vllm-hy4 --gpus all --cap-add=IPC_LOCK --ipc=host \
     -p "${PORT}:8000" -v "${HF_CACHE}:/root/.cache/huggingface" \
     -e VLLM_USE_RUST_FRONTEND=1 \
     -e VLLM_API_KEY="$API_KEY" \

@@ -6,6 +6,7 @@ MODE="p7_preflight"
 MODEL="Amazon-FMR/Ergo"
 CTX="1048576"
 PORT="30000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "p7_preflight" ]; then
   echo "=== [1/3] NVIDIA Rubin HBM4 Capacity Check (288 GB/GPU -> 2 TB P7-Rubin / 20.7 TB NVL72) ==="
@@ -24,7 +25,7 @@ elif [ "$MODE" = "sglang_p7_tp8_ep8" ]; then
     --kv-cache-dtype fp8_e4m3 \
     --context-length "$CTX" \
     --mem-fraction-static 0.88 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "vllm_p7_tp8_ep8" ]; then
   echo "=== [vLLM v0.34.x TP8 + Expert Parallel · EC2 P7-Rubin 2 TB HBM4 · $MODEL @ $CTX Ctx] ==="
   exec vllm serve "$MODEL" \
@@ -34,7 +35,7 @@ elif [ "$MODE" = "vllm_p7_tp8_ep8" ]; then
     --max-model-len "$CTX" \
     --enable-prefix-caching \
     --gpu-memory-utilization 0.90 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "sglang_nvl72_ep72" ]; then
   echo "=== [SGLang NVL72 EP72 Disaggregated Template · P7-VeraRubin 20.7 TB HBM4] ==="
   echo "Export NCCL_NET_GDR_LEVEL=SYS and FI_PROVIDER=efa across NVL72 ranks; split Prefill (TP8) and Decode (DP9 x TP8 / EP72)."

@@ -1,6 +1,6 @@
 # Tinker AI Lab — Full Reproducible Knowledge Base (llms-full.txt)
 
-> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 106 reproducible guides, hardware manifests, known limits, verification checklists, 107 model & 161 hardware VRAM reference specs, 13 diagnostic decision trees, and 106 default configuration artifacts in English and Simplified Chinese.
+> Complete technical corpus of Tinker AI Lab (https://tinker-ai.com), including all 108 reproducible guides, hardware manifests, known limits, verification checklists, 110 model & 165 hardware VRAM reference specs, 13 diagnostic decision trees, and 108 default configuration artifacts in English and Simplified Chinese.
 
 ## Apple Silicon Mac Local Model Benchmark: Fixed Tasks, Quantization, Context & Speed
 ### 一台现有 Mac 的本地模型实测：固定任务、模型版本、量化、上下文和速度
@@ -5345,7 +5345,7 @@ Between November 28 and November 30, 2026, three distinct edge-AI platforms land
 #### 2. Ollama v0.40.20, MLX v0.32.5 & llama.cpp b12870: What Actually Changed / 2. Ollama v0.40.20、MLX v0.32.5 与 llama.cpp b12870 核心升级拆解
 On the runtime side (Nov 29–30, 2026): **Ollama v0.40.20-rc0** bumps its bundled `llama-server` and refines `mlxrunner` Engram history compaction for looped models like Inkling 2; **MLX v0.32.5** (following v0.32.4) adds vector Scaled Dot-Product Attention (SDPA) kernel support at head dimension 256, Gated DeltaNet VJP support, and lower pre-M5 Metal memory overhead at SDPA D512; and **llama.cpp b12870** ships Hexagon HMX W8A8 online FWHT-32 rotation, `F8_E4M3` `rms_norm` + `mul_mat` fusion, and a non-FlashAttention ALiBi bias scaling fix.
 推理引擎同步迎来关键更新（11 月 29–30 日）：**Ollama v0.40.20-rc0** 升级了底层 `llama-server` 并优化 `mlxrunner` 对 Inkling 2 等模型的 Engram 历史缓存压缩；**MLX v0.32.5**（承接 v0.32.4）打通了 head dim 256 向量 SDPA 核函数、Gated DeltaNet VJP 与 M5 之前机型在 SDPA D512 下的 Metal 内存占用；**llama.cpp b12870** 则为高通 Hexagon HMX 带来 W8A8 在线 FWHT-32 旋转与 `F8_E4M3` 算子融合，并修复了非 FlashAttention 路径下的 ALiBi 偏置缩放问题。
-```undefined
+```bash
 # 1. Audit DDR5 channels & ECC on Linux edge boxes (RBK-100 / MT-U325 / MIO-5380)
 sudo dmidecode -t memory | grep -E "Size:|Speed:|Error Correction"
 
@@ -5403,7 +5403,7 @@ Late November 2026 saw retail availability of the **Microsoft Surface RTX Spark 
 #### 2. NVIDIA Fleet Intelligence (Nov 30, 2026) & Air-Gapped Sovereign Audits / 2. NVIDIA Fleet Intelligence（11 月 30 日新规）与本地主权离线审计
 On November 30, 2026, NVIDIA mandated its **Fleet Intelligence** software for non-U.S. neocloud providers to verify GPU identity, integrity, and physical location for export-compliance bodies—alongside unveiling the rack-scale **Rubin HPC** (>50,000 CUDA cores) and **Vera CPU** roadmap. For engineering teams handling regulated IP or air-gapped defense/medical data who cannot rely on telemetered cloud clusters, owning a **128GB local unified-memory box** (Spark or A395) keeps inference 100% on-premise. Use the audit snippet below to confirm zero outbound telemetry daemons and enforce offline runtime flags.
 2026 年 11 月 30 日，NVIDIA 宣布对非美国 Neocloud 云服务商强制启用 **Fleet Intelligence** 软件，用于向监管机构核验 GPU 身份、完整性与地理位置，并同步推进机柜级 **Rubin HPC**（超 50,000 CUDA 核心）与 **Vera CPU** 路线图。对于处理涉密研发代码、医疗或离线合规数据的团队，自持 **128GB 本地统一内存工作站**（Spark 或 A395）可将全部推理留在内网。运行下方审计命令即可确认无遥测守护进程并强制全离线环境变量。
-```undefined
+```bash
 # 1. Verify no telemetry / Fleet Intelligence / DCGM daemons are running
 ps aux | grep -iE "nvidia-fleet|telemetry|dcgm" | grep -v grep || echo "[OK] Clean local host"
 
@@ -7855,7 +7855,7 @@ Ollama 于 **2026 年 12 月 17 日与 19 日** 连续发布 `v0.40.24` 与 `v0.
 | `v0.40.25` (`#20649` / `#20680`) / `v0.40.25`（`#20649` / `#20680`） | Model Loaders / 模型加载器 | Support for **NemoChonk** & **`muse-glimmer-1.5`** / 原生支持 **NemoChonk** 与 **`muse-glimmer-1.5`** | One-command local pulls without custom forks / 免手工编译分叉即可直接拉起新模型 |
 | `v0.40.25` (`#20662`) / `v0.40.25`（`#20662`） | Linux CLI / Linux CLI | Skip browser launch during headless sign-in / 无头环境跳过自动拉起浏览器 | Eliminates SSH hang on NAS / mini-servers / 消除 NAS 与无头服务器登录挂起 |
 | `v0.40.24` / `v0.40.24` | Prompt Renderer / 提示词渲染 | **MolmoWeb2** (`2B/4B/9B/27B`) literal markup mode / **MolmoWeb2**（`2B/4B/9B/27B`）字面标记模式 | Prevents Qwen tool-template leakage in replays / 防止 Qwen 通用模板污染浏览器动作 |
-```undefined
+```bash
 ollama --version
 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_FLASH_ATTENTION=1 ollama serve &
 
@@ -7882,7 +7882,7 @@ Late-December 2026 buyers choosing an x86 unified-memory box for local LLMs shou
 #### 3. Kimi K3.2 Flash (1M Context) & Local Workstation Sizing / 3. Kimi K3.2 Flash（1M 上下文）架构动向与本地容量规划
 Mid-December 2026 also saw Moonshot AI launch **Kimi K3.2 Flash** (`k3.2-flash`), a faster 1M-context (`1,048,576` tokens) multimodal model supporting text, image, and video inputs with always-on adjustable thinking (`low` / `high` / `max`). Built on the K3 family lineage (**Kimi Delta Attention** + **AttnRes** + **Stable LatentMoE**), its API debuted ahead of staged open-weight checkpoints. Until official safetensors land, use our **`kimi-k32-flash-est`** preset in the [VRAM Calculator](/tools/vram-calculator/) to sanity-check `128GB–192GB` budgets alongside `muse-glimmer-1.5:30b` and `molmoweb2:2b`.
 2026 年 12 月中旬，月之暗面推出 **Kimi K3.2 Flash**（`k3.2-flash`）：具备 **1M 上下文**（`1,048,576` tokens）、原生图文视频多模态输入以及常驻可调思考深度（`low` / `high` / `max`）。其架构沿袭 K3 家族的 **Kimi Delta Attention (KDA)**、**AttnRes** 与 **Stable LatentMoE**，目前率先开放 API，开源权重计划分阶段释放。在权重正式公开前，可在 [显存计算器](/zh/tools/vram-calculator/) 使用 **`kimi-k32-flash-est`** 预估 `128GB–192GB` 工作站余量，并与 `muse-glimmer-1.5:30b`、`molmoweb2:2b` 组合规划。
-```undefined
+```bash
 # For 128GB (N5 Max / M1A Pro+) -> ~96GB GTT pool (4 KiB pages)
 # ttm.pages_limit=25165824
 
@@ -7938,7 +7938,7 @@ Large-scale scans continue to find thousands of self-hosted LLM backends bound t
 #### 2. Network Isolation & Reverse-Proxy Rules (Defense in Depth) / 2. 纵深防御：回环监听与反向代理封堵规则
 Patching alone is insufficient if internal orchestration ports stay reachable across untrusted subnets. Always bind Ollama, vLLM, and SGLang HTTP endpoints to **`127.0.0.1`**, keep ZeroMQ disaggregation traffic inside **private IPC sockets or isolated VLANs**, and terminate LAN/remote traffic through a TLS reverse proxy (Nginx/Caddy/Cloudflare Access) that denies mutating endpoints (`/api/pull`, `/api/push`, `/api/create`, `/api/delete`).
 仅升级版本并不足够——若内部编排总线暴露在不信任网段中，依然存在横向利用风险。务必将 Ollama、vLLM 与 SGLang 的 HTTP 服务绑定至 **`127.0.0.1`**，将 ZeroMQ 分离通信限制在 **本地 IPC 套接字或隔离 VLAN** 内，并在前置 TLS 反向代理（Nginx / Caddy / Zero Trust）上直接拦截变更型接口（`/api/pull`、`/api/push`、`/api/create`、`/api/delete`）。
-```undefined
+```nginx
 server {
   listen 443 ssl;
   server_name llm.internal.example;
@@ -7962,7 +7962,7 @@ server {
 #### 3. Verify Container & Host Exposure With the Audit Script / 3. 使用只读审计脚本复核容器与宿主机暴露面
 Run the companion `audit-sglang-ollama-openwebui-vllm-rce.sh` script after upgrading your containers. Confirm that **zero** processes bind wildcard `tcp://*` for ZeroMQ, that HTTP listeners show `127.0.0.1` instead of `0.0.0.0` / `:::`, and rotate any third-party API keys previously stored in Open WebUI Tool Valves if you ran versions below `0.8.11` with untrusted member accounts.
 升级容器与运行环境后，执行配套的 `audit-sglang-ollama-openwebui-vllm-rce.sh` 只读审计脚本。确认 **没有任何** ZeroMQ 进程监听通配 `tcp://*`，HTTP 端口仅监听 `127.0.0.1` 而非 `0.0.0.0` / `:::`；若此前曾在低于 `0.8.11` 的 Open WebUI 中开放非管理员账号，请立即轮换 Tool Valves 中保存的所有第三方 API 密钥。
-```undefined
+```bash
 # 1. Inspect local TCP listeners
 ss -tlnp | grep -E ':(11434|8000|30000)\b'
 
@@ -7979,6 +7979,200 @@ docker inspect open-webui --format '{{.Config.Image}}'
   **A**: The risk is sharply lower when bound to `127.0.0.1` with no untrusted local apps, but upgrading to `v0.40.25` eliminates the SSRF path and also blocks cross-origin abuse alongside strict `OLLAMA_ORIGINS`. (若绑定在 `127.0.0.1` 且无不可信本机进程，风险显著较低；但仍建议升级至 `v0.40.25` 并保持默认 `OLLAMA_ORIGINS` 收紧策略，彻底消除 SSRF 隐患。)
 - **Q**: Does rotating API keys in Open WebUI require recreating all chats? / 在 Open WebUI 中轮换 Tool Valves API 密钥会清空历史对话吗？
   **A**: No. Rotating credentials only updates Tool Valve settings and upstream provider tokens; your SQLite chat history and uploaded documents remain intact. (不会。轮换密钥仅更新 Tool Valves 配置与上游供应商令牌，SQLite 对话历史与已上传文档不受影响。)
+
+---
+
+## Z.ai GLM-5.4 (754B Loop Transformer) Self-Hosting, Chuwi UniBox AI495 Pro / BOSGAME M5 Max (192GB) & llama.cpp OpenVINO NPU Guide
+### 2026 年 12 月下旬旗舰循环 MoE 与迷你主机/端侧 NPU 实战：Z.ai GLM-5.4（754B Loop Transformer）、驰为 UniBox AI495 Pro / BOSGAME M5 Max（192GB）与 llama.cpp OpenVINO NPU
+
+- **URL (EN)**: https://tinker-ai.com/guides/glm-54-754b-loop-transformer-vllm-sglang-chuwi-unibox-ai495-pro-and-openvino-llamacpp-npu/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/glm-54-754b-loop-transformer-vllm-sglang-chuwi-unibox-ai495-pro-and-openvino-llamacpp-npu/
+- **Pillar**: Local AI / HomeLab / 本地 AI / HomeLab
+- **Tested Hardware (EN)**: 8× B200 / H200 / MI355X (GLM-5.4 MXFP8/NVFP4) · Chuwi UniBox AI495 Pro / BOSGAME M5 Max (192GB PRO 495) · Minisforum Elite Mini M2 (Core Ultra 7 356H)
+- **Tested Hardware (ZH)**: 8× B200 / H200 / MI355X（GLM-5.4 MXFP8/NVFP4）· 驰为 UniBox AI495 Pro / BOSGAME M5 Max（192GB PRO 495）· 铭凡 Elite Mini M2（酷睿 Ultra 7 356H）
+- **Pinned Versions**: zai-org/GLM-5.4 (MXFP8 ~780GB · Dec 23, 2026) & RadixArk/GLM-5.4-NVFP4 (~395GB), vLLM Nightly / >= 0.36.0rc1 (FLASHINFER_MLA_SPARSE + nvfp4_ds_mla + glm47 parser), SGLang >= 1.0.0 (flashinfer_trtllm + HiCache + EAGLE / NextN MTP), llama.cpp v1.2+ (-DGGML_OPENVINO=ON + OpenVINO 2026.1 /dev/accel/accel0), Linux Kernel >= 6.12 (amdgpu ttm.pages_limit=41943040 & intel_vpu)
+- **Verified Date**: 2026-12-24
+- **Offline Boundary**: 100% Air-Gapped After Safetensors / GGUF Cache & OpenVINO Blob Compile — Pre-stage Hugging Face snapshots (`HF_HUB_OFFLINE=1`) and persist `GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR` so Intel NPU graph compilation stays local across reboots. Bind all HTTP servers to `127.0.0.1` by default.
+
+**Direct Summary (EN)**: Deploy Z.ai GLM-5.4 (754B-A32B Loop Transformer, 78 physical -> 106 effective layers, 1M ctx) via vLLM FLASHINFER_MLA_SPARSE and SGLang RadixArk NVFP4, benchmark Chuwi UniBox AI495 Pro ($6,999) vs BOSGAME M5 Max ($6,199) 192GB UMA boxes, and offload GGUF models to Intel NPUs with llama.cpp ggml-openvino.
+**核心结论 (ZH)**: 深度拆解 12 月 23 日开源权重的 Z.ai GLM-5.4（754B-A32B 循环 Transformer，78 物理层执行 106 等效层，1M 上下文）在 vLLM 与 SGLang NVFP4 下的部署配置，横评驰为 UniBox AI495 Pro / AI395、BOSGAME M5 Max（192GB）与香橙派 6 Plus（64GB），并在铭凡 Elite Mini M2（356H）上实测 llama.cpp ggml-openvino NPU 直跑 GGUF。
+
+**Known Limits & Failure Boundaries**:
+- Standard generic MoE loaders fail on `GlmLoopForConditionalGeneration`: your runtime must execute the 26-prelude + 28×2-looped-middle + 24-coda recurrence graph and allocate 106 logical MLA KV passes.
+- A single 192GB unified-memory workstation (`~160GB` usable VRAM) cannot fit 754B GLM-5.4 (`~395GB` NVFP4) in RAM alone without 3-node sharding or heavy NVMe streaming—use 95B–266B sparse MoEs for single-box 192GB setups.
+- GLM-5.4 uses a custom license with a **$1 billion USD** annual revenue review threshold for commercial third-party MaaS API operators (tightened 10× from GLM-5.3’s $10B clause).
+- [ZH] 普通通用 MoE 加载器无法直接运行 `GlmLoopForConditionalGeneration`：推理引擎必须显式实现「26 前导层 + 28 中间层循环 2 次 + 24 尾层」的递归门控图，并按 106 个逻辑层分配 MLA KV 缓存。
+- [ZH] 单台 192GB 统一内存迷你工作站（安全显存上限 `~160GB`）无法单机纯内存装下 754B 的 GLM-5.4（NVFP4 约 `395GB`），单机 192GB 更适合部署 95B–266B 稀疏 MoE；跑 GLM-5.4 需 8 卡集群、512GB Mac Studio（4-bit 贴边）或多节点切分。
+- [ZH] GLM-5.4 采用自定义许可证（非 MIT/Apache 2.0）：若向第三方提供商业 MaaS API 且关联方年营收超过 **10 亿美元**，须先通过官方安全审查（较 GLM-5.3 的 100 亿美元门槛收紧 10 倍）。
+
+#### 1. Z.ai GLM-5.4 (754B Loop Transformer): 78->106 Layer Mechanics & Day-0 vLLM / SGLang Recipes / 1. Z.ai GLM-5.4（754B 循环 Transformer）架构拆解与 vLLM / SGLang 首日部署
+Published on Hugging Face on **December 23, 2026**, **`zai-org/GLM-5.4`** brings a flagship **Loop Transformer** (`GlmLoopForConditionalGeneration`) to open weights. On disk, the checkpoint stores **754B total parameters** (`744B` target MoE with 256 routed experts Top-8 + 1 shared expert, a native multimodal vision encoder, and a **`10B` NextN/MTP** speculative draft layer) across **78 physical decoder layers**. At runtime, however, every token executes **106 effective layer passes**: **26 Prelude layers** (run once), **28 Middle layers** (executed **twice** via weight sharing and per-token damp gates), and **24 Coda layers** (run once). While physical single-pass activation is `~32B–42B`, the looped middle block raises per-token memory-read and compute work to **`~56B` equivalent** (`activeWeightRatio ~0.074`) and requires **106 logical KV cache slots** compressed via **Multi-head Latent Attention (MLA) + Dynamic Sparse Attention (`DSA` top-2048 indexer)** across a **1M (`1,048,576`) context window**. Upstream weights ship in **MXFP8 (`~780 GB`)** and **BF16 (`~1.5 TB`)**, while **`RadixArk/GLM-5.4-NVFP4`** compresses routed experts to **W4A4 (group size 16, `~395 GB`)** so an 8× H100/H200/B200 node—or a 512GB Mac Studio (`475 GB` wired Metal ceiling, tight fit at 32K–64K context)—can host the full 106-pass graph. Size both `glm-5.4-754b-a32b-loop` and `radixark-glm-5.4-nvfp4` in our [VRAM Calculator](/tools/vram-calculator/).
+**2026 年 12 月 23 日** 正式开源权重的 **`zai-org/GLM-5.4`** 是业界首款主流旗舰级 **Loop Transformer**（`GlmLoopForConditionalGeneration`）多模态开源模型。磁盘权重共 **754B 参数**（`744B` 主干含 256 路由专家 Top-8 + 1 共享专家、原生多模态视觉编码器及 **`10B` NextN/MTP** 投机草稿层），物理存储仅 **78 层解码器**；但在每次前向推理时，模型会按 **「26 前导层（执行 1 次）+ 28 中间层（权重共享循环执行 2 次，带逐 Token 阻尼门控）+ 24 尾层（执行 1 次）」** 展开为 **106 次等效层计算**。这使得单次物理激活虽为 `~32B–42B`，实际每生成一个 Token 的等效访存与算力开销约为 **`~56B`**（激活比约 `0.074`），同时 **MLA + 动态稀疏注意力（`DSA` top-2048 索引器）** 需为全部 **106 个逻辑遍次** 维护独立 KV 状态，原生支持 **1M（`1,048,576`）上下文与 128K 输出**。官方提供 **MXFP8（`~780 GB`）** 与 **BF16（`~1.5 TB`）** 权重，社区首日同步释出专家层 W4A4（group=16）量化的 **`RadixArk/GLM-5.4-NVFP4`（`~395 GB`）**，既可在 8× H200/B200/MI355X 集群高并发部署，也能贴边塞进解锁 475GB 显存上限的 512GB Mac Studio（可在 [显存计算器](/zh/tools/vram-calculator/) 直接对比 `glm-5.4-754b-a32b-loop` 与 `radixark-glm-5.4-nvfp4`）。
+
+**GLM-5.4 Weight Variants, 106-Pass KV Footprint & Target Hardware Tiers / GLM-5.4 各精度权重体积、106 逻辑层 KV 占用与目标硬件档位**
+| Checkpoint Variant (权重版本) | Disk / Weights Size (权重体积) | 128K MLA KV Cache (128K MLA KV 占用) | Recommended Self-Hosted Target (推荐自托管硬件平台) |
+| --- | --- | --- | --- |
+| `zai-org/GLM-5.4` (**BF16**) / `zai-org/GLM-5.4`（**BF16**） | `~1.50 TB` / `~1.50 TB` | `~16.0 GB` (BF16 MLA) / `~16.0 GB`（BF16 MLA） | 8× AMD MI355X (`2,304GB`) / EC2 P7-Rubin (`2TB`) / 8× AMD MI355X（`2,304GB`）/ P7-Rubin（`2TB`） |
+| `zai-org/GLM-5.4` (**MXFP8**) / `zai-org/GLM-5.4`（**MXFP8**） | `~780 GB` (`E4M3` + `UE8M0`) / `~780 GB`（`E4M3` + `UE8M0`） | `~8.4 GB` (`fp8` / `q8_0`) / `~8.4 GB`（`fp8` / `q8_0`） | 8× H200 (`1,128GB`) / 8× B200 (`1,440GB`) / 8× H200（`1,128GB`）/ 8× B200（`1,440GB`） |
+| `RadixArk/GLM-5.4-NVFP4` (**W4A4**) / `RadixArk/GLM-5.4-NVFP4`（**W4A4**） | `~395 GB` (group-16 experts) / `~395 GB`（专家组=16） | `~4.4 GB` (`nvfp4_ds_mla`) / `~4.4 GB`（`nvfp4_ds_mla`） | 8× H100 (`640GB`) / 4× PRO 6000 (`384GB`, tight) / 8× H100（`640GB`）/ 4× PRO 6000（贴边） |
+| 4-bit Unified Memory / Hybrid / 4-bit 统一内存 / 异构切分 | `~395–430 GB` / `~395–430 GB` | `~8.4 GB` (`q8_0` @ 128K) / `~8.4 GB`（`q8_0` @ 128K） | 512GB Mac Studio (`475GB` cap) or 3× 192GB UMA RPC / 512GB Mac Studio（`475GB` 上限）或 3 台 192GB 集群 |
+```bash
+# Option A: Official MXFP8 on 8-GPU Hopper/Blackwell via vLLM (loopback-bound)
+HF_HUB_OFFLINE=1 vllm serve "zai-org/GLM-5.4" \
+  --host 127.0.0.1 --port 8000 \
+  --tensor-parallel-size 8 \
+  --attention-backend FLASHINFER_MLA_SPARSE \
+  --kv-cache-dtype nvfp4_ds_mla \
+  --kernel-config '{"sparse_indexer_topk_backend":"flashinfer_gvr2"}' \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
+  --tool-call-parser glm47 \
+  --reasoning-parser glm47 \
+  --enable-auto-tool-choice
+
+# Option B: RadixArk NVFP4 (~395GB) via SGLang v1.0+ with Hierarchical Cache & EAGLE/NextN
+HF_HUB_OFFLINE=1 sglang serve \
+  --model-path "RadixArk/GLM-5.4-NVFP4" \
+  --trust-remote-code \
+  --tp-size 8 \
+  --moe-runner-backend flashinfer_trtllm \
+  --enable-hierarchical-cache \
+  --hicache-size 128 \
+  --speculative-algorithm EAGLE \
+  --speculative-num-steps 5 \
+  --host 127.0.0.1 --port 30000
+```
+
+#### 2. Late-Dec 2026 Unified-Memory Mini Workstations: Chuwi UniBox AI495 Pro ($6,999) vs BOSGAME M5 Max ($6,199) / 2. 12 月下旬大内存迷你主机与边缘板横评：驰为 UniBox AI495 Pro、BOSGAME M5 Max 与香橙派 6 Plus
+In the compact HomeLab tier, **December 20–24, 2026** brought global availability and teardowns across four distinct unified-memory footprints. **Chuwi** launched its 2.9-liter X-frame **UniBox AI495 Pro** (**Ryzen AI Max+ PRO 495**, **192GB LPDDR5X-8533** `@ 273 GB/s`, up to **`160GB` VRAM**, 2TB NVMe across 2× M.2, **OCuLink PCIe 4.0 x4**, **dual 10GbE**, 2× USB4 40Gbps, **300W PSU**, **`$6,999`**) alongside the 128GB **UniBox AI395** (Max+ 395, `~96GB` VRAM, 240W PSU, **`$3,799`**). Competing directly at 192GB, **BOSGAME M5 Max** undercuts on introductory pricing (**`$6,199`**) while retaining **192GB LPDDR5X-8533**, **dual RTL8127 10GbE**, **OCuLink**, and a **physical 3-stage TDP button (`120W / 85W / 55W`)** on a 240W adapter—making `85W` mode ideal for quiet 24/7 serving of 100B–266B sparse MoEs (`Mistral 5 Nano 95B`, `InfiX-V1 209B`, `Nex-N3 266B`), while reminding builders that any OCuLink eGPU must use its own dedicated ATX power supply. At the sub-`$500` Arm SBC end, **Orange Pi 6 Plus** pairs the 12-core **CIX P1 (`CD8180`)** with **64GB 128-bit LPDDR5 (`~102.4 GB/s`)**, a **30 TOPS dedicated NPU (`45 TOPS` total)**, dual 5GbE, and dual M.2 Gen4 (`~$420`), offering an affordable 50GB-usable RAM node for 14B–35B MoE serving.
+在桌面与边缘硬件侧，**2026 年 12 月 20–24 日** 迎来四款标志性大内存机型集中上市与实测：**驰为（Chuwi）** 全球开售 2.9 升 X 型金属骨架的 **UniBox AI495 Pro**（**锐龙 AI Max+ PRO 495**、**192GB LPDDR5X-8533** `~273 GB/s`、最高划拨 **`160GB` 显存**、标配 2TB 双 M.2、**OCuLink PCIe 4.0 x4**、**双万兆 RJ45**、双 USB4 与 **300W 电源**，售 **`$6,999`**）与 128GB 版 **UniBox AI395**（`~96GB` 显存、240W 电源，售 **`$3,799`**）。同为 192GB 满配 PRO 495 的 **BOSGAME M5 Max** 则以 **`$6,199`** 首发价切入，同样集成 **双 RTL8127 万兆网口** 与 **OCuLink**，并配备 **物理三档功耗切换键（`120W / 85W / 55W`）** 与 240W 适配器——日常 7×24 小时常驻 `InfiX-V1 209B`、`Mistral 5 Nano 95B` 等百亿至两百亿级稀疏 MoE 时切至 `85W` 档即可大幅降噪（注意外接 OCuLink 显卡坞必须由独立 ATX 电源供电）。而在千元至三千元级 Arm 开发板市场，**香橙派 Orange Pi 6 Plus** 搭载 12 核此芯 **CIX P1（`CD8180`）**、**64GB 128-bit LPDDR5（`~102.4 GB/s`）**、**30 TOPS 独立 NPU（整机 `45 TOPS`）**、双 5GbE 与双 M.2 Gen4（约 **`$420`**），成为高性价比的 50GB 可用内存轻量 MoE 节点。
+
+**Late-December 2026 Compact Unified-Memory AI Hardware Matrix / 2026 年 12 月下旬紧凑型统一内存 AI 主机与开发板对比矩阵**
+| System (机型) | SoC & AI Compute (处理器与算力) | Memory / Safe Usable Pool (内存 / 安全可用池) | I/O, PSU & Street Price (扩展、供电与参考价) |
+| --- | --- | --- | --- |
+| **Chuwi UniBox AI495 Pro** / **驰为 UniBox AI495 Pro** | PRO 495 · 40-CU 8065S · `131 TOPS` / PRO 495 · 40 CU 8065S · `131 TOPS` | `192GB` LPDDR5X-8533 (`160GB` VRAM) / `192GB` LPDDR5X-8533（`160GB` 显存） | OCuLink, 2× 10GbE, 300W PSU · `$6,999` / OCuLink、双万兆、300W 电源 · `$6,999` |
+| **BOSGAME M5 Max** / **BOSGAME M5 Max** | PRO 495 · 40-CU 8065S · `131 TOPS` / PRO 495 · 40 CU 8065S · `131 TOPS` | `192GB` LPDDR5X-8533 (`160GB` VRAM) / `192GB` LPDDR5X-8533（`160GB` 显存） | OCuLink, 2× 10GbE, `120/85/55W` key · `$6,199` / OCuLink、双万兆、三档功耗键 · `$6,199` |
+| **Chuwi UniBox AI395** / **驰为 UniBox AI395** | Max+ 395 · 40-CU 8060S · `126 TOPS` / Max+ 395 · 40 CU 8060S · `126 TOPS` | `128GB` LPDDR5X-8000 (`96GB` VRAM) / `128GB` LPDDR5X-8000（`96GB` 显存） | OCuLink, 2× 10GbE, 240W PSU · `$3,799` / OCuLink、双万兆、240W 电源 · `$3,799` |
+| **Minisforum Elite Mini M2** / **铭凡 Elite Mini M2** | Core Ultra 7 356H · `50 TOPS` NPU (`90` tot) / 酷睿 Ultra 7 356H · `50 TOPS` NPU | Up to `128GB` DDR5-5600 (`89.6 GB/s`) / 最高 `128GB` DDR5-5600（`89.6 GB/s`） | 0.4L chassis, 2× M.2 Gen4, Wi-Fi 7 / 0.4L 超迷你机身、双 M.2 Gen4、Wi-Fi 7 |
+| **Orange Pi 6 Plus (64GB)** / **香橙派 Orange Pi 6 Plus** | CIX P1 `CD8180` 12C · `30 TOPS` NPU (`45` tot) / 此芯 P1 `CD8180` · `30 TOPS` NPU | `64GB` LPDDR5 (`~50GB` safe, `102.4 GB/s`) / `64GB` LPDDR5（安全 `~50GB` · `102.4 GB/s`） | 2× 5GbE, 2× M.2 Gen4, MIPI CSI · `~$420` / 双 5GbE、双 M.2 Gen4 · 约 `$420` |
+
+#### 3. Running Raw GGUF on Intel NPUs via llama.cpp ggml-openvino (-DGGML_OPENVINO=ON) / 3. 基于 llama.cpp ggml-openvino 后端在 Intel NPU 上零转换直跑 GGUF
+On ultra-compact Intel Panther Lake / Core Ultra mini PCs such as the **0.4-liter Minisforum Elite Mini M2 (`Core Ultra 7 356H`, 50 TOPS NPU)**, Intel’s **OpenVINO 2026.1+ backend for `llama.cpp` (`ggml-openvino`)** eliminates the tedious offline `.gguf -> OpenVINO IR (.xml/.bin)` conversion pipeline. Compiled with `-DGGML_OPENVINO=ON`, `ggml-openvino` walks the live `ggml_cgraph` at load time, translates tensors into an `ov::Model`, and dispatches execution directly to `/dev/accel/accel0` when **`GGML_OPENVINO_DEVICE=NPU`** is set. Three operational rules avoid common NPU pitfalls on Linux: **(1)** verify `/dev/accel/accel0` exists (`intel_vpu` kernel module) and pass `--device /dev/accel` plus `render` group GID into Docker containers; **(2)** always set **`GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR`** to persistent NVMe storage so the 40–90 second initial NPU graph compilation only happens once; and **(3)** bound `GGML_OPENVINO_PREFILL_CHUNK_SIZE=128` and keep dedicated-NPU contexts modest (`2K–8K` for dense `1B–4B` `Q4_K_M`/`Q8_0` background helpers, or use OpenVINO `NPUW` heterogeneous expert routing for `Qwen3.6-35B-A3B-Q4_0` while leaving the iGPU free).
+在 **0.4 升铭凡 Elite Mini M2（酷睿 Ultra 7 356H，50 TOPS NPU）** 等紧凑型 Panther Lake / Core Ultra 主机上，**OpenVINO 2026.1+ 原生 `llama.cpp` 后端（`ggml-openvino`）** 彻底省去了以往繁琐的 `.gguf -> OpenVINO IR (.xml/.bin)` 离线模型转换步骤。开启 `-DGGML_OPENVINO=ON` 编译后，`ggml-openvino` 会在加载期自动遍历 `ggml_cgraph` 并即时编译为 `ov::Model`，只需导出 **`GGML_OPENVINO_DEVICE=NPU`** 即可通过 Linux `/dev/accel/accel0` 驱动直跑 Hugging Face 标准 `Q4_0` / `Q4_K_M` / `Q8_0` GGUF 权重。实战落地需牢记三条工程守则：**（1）** 确认内核已加载 `intel_vpu` 并暴露 `/dev/accel/accel0`（Docker 容器必须显式传入 `--device /dev/accel` 与 `render` 组权限）；**（2）** 务必将 **`GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR`** 指向持久化 NVMe 目录，把首次 40–90 秒的 NPU 静态图编译结果落盘复用；**（3）** 设置 `GGML_OPENVINO_PREFILL_CHUNK_SIZE=128` 并合理控制纯 NPU 上下文窗口（如 `Llama-3.2-1B` / `4B` 后台常驻助手控制在 `2K–8K` 上下文，或借助 `NPUW` 异构卸载 `Qwen3.6-35B-A3B-Q4_0` 专家层以释放核显）。
+```bash
+# 1. Verify Linux Intel NPU device node & load OpenVINO 2026.1+ environment
+ls -l /dev/accel/accel0
+source /opt/intel/openvino/setupvars.sh
+
+# 2. Build llama.cpp with the native ggml-openvino translator backend
+cmake -B build-ov -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_OPENVINO=ON
+cmake --build build-ov --parallel
+
+# 3. Persist compiled NPU blobs & run loopback llama-server on Intel NPU
+mkdir -p ~/.cache/openvino-ggml
+export GGML_OPENVINO_DEVICE=NPU
+export GGML_OPENVINO_PREFILL_CHUNK_SIZE=128
+export GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR="$HOME/.cache/openvino-ggml"
+
+./build-ov/bin/llama-server \
+  -m ~/models/Llama-3.2-1B-Instruct-Q4_K_M.gguf \
+  -c 4096 --host 127.0.0.1 --port 8081
+```
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Can a single 192GB Chuwi UniBox AI495 Pro or BOSGAME M5 Max run Z.ai GLM-5.4 (754B) locally? / 单台 192GB 内存的驰为 UniBox AI495 Pro 或 BOSGAME M5 Max 能直接装下 GLM-5.4（754B）吗？
+  **A**: Not in pure RAM on a single box: even at 4-bit (`RadixArk/GLM-5.4-NVFP4`, `~395 GB`), GLM-5.4 is 2.4× larger than a single 192GB box’s `~160 GB` usable pool. Running it on 192GB mini workstations requires sharding across 3 nodes over 10GbE/USB4 RPC or heavy NVMe streaming; for fast single-box inference, deploy 95B–266B sparse MoEs (`Mistral 5 Nano 95B`, `InfiX-V1 209B`, `Nex-N3 266B`) instead. (单机纯内存装不下：即便采用 4-bit 专家量化（`RadixArk/GLM-5.4-NVFP4` 约 `395 GB`），体积仍是单台 192GB 主机 `~160 GB` 安全显存池的 2.4 倍以上。若要在该级别主机运行需 3 台万兆/USB4 分布式切分或重度 NVMe 流式卸载；单机高速实战更推荐部署 `Mistral 5 Nano 95B`、`InfiX-V1 209B` 或 `Nex-N3 266B`。)
+- **Q**: Why does GLM-5.4 need 106 layers of KV cache when only 78 decoder layers exist on disk? / 为什么 GLM-5.4 磁盘只有 78 层权重，运行时却要按 106 层预算 KV Cache？
+  **A**: Weights can be shared across loop iterations, but hidden-state activations cannot: during pass 1 and pass 2 through the 28 looped middle layers, each token produces distinct Keys and Values at different representation depths (`26 + 28 + 28 + 24 = 106`), so every iteration requires its own MLA KV slot. (循环层可以共享静态权重参数，但不能覆写激活态：28 个中间层在第 1 遍和第 2 遍循环时的输入表征完全不同，生成的 Key/Value 必须分别保存以供后续 Token 注意力回溯（`26 + 28 + 28 + 24 = 106`），因此 KV 缓存按 106 个逻辑层增长。)
+- **Q**: Why did my first llama.cpp launch with GGML_OPENVINO_DEVICE=NPU freeze for a full minute? / 为什么首次开启 GGML_OPENVINO_DEVICE=NPU 启动 llama.cpp 时会卡住近一分钟？
+  **A**: Intel NPUs execute ahead-of-time compiled static graph blobs rather than dynamic kernels. On the first launch, OpenVINO compiles the translated `ov::Model` for your specific NPU stepping; setting `GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR` caches those binaries on disk so subsequent startups drop back to a few seconds. (Intel NPU 执行的是静态编译图而非即时动态算子，首次加载 GGUF 时 OpenVINO 需针对当前 NPU 硬件步进编译整张 `ov::Model` 计算图；配置 `GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR` 持久化缓存目录后，二次启动即可缩短至数秒。)
+
+---
+
+## Multi-User AI Gateway, /dev/shm Multimodal Cache & RAG IDOR Hardening: LiteLLM CVE-2026-35030/35029, vLLM CVE-2026-115912, Open WebUI CVE-2026-45402 & Ollama CVE-2026-85180
+### 多租户 AI 网关、共享内存缓存与知识库越权加固排障实战：修复 LiteLLM CVE-2026-35030/35029、vLLM CVE-2026-115912、Open WebUI CVE-2026-45402 与 Ollama CVE-2026-85180
+
+- **URL (EN)**: https://tinker-ai.com/guides/ai-gateway-shm-idor-hardening-litellm-35030-35029-vllm-115912-openwebui-45402-ollama-85180/
+- **URL (ZH)**: https://tinker-ai.com/zh/guides/ai-gateway-shm-idor-hardening-litellm-35030-35029-vllm-115912-openwebui-45402-ollama-85180/
+- **Pillar**: API & Deployment Troubleshooting / API 与部署排障
+- **Tested Hardware (EN)**: Multi-user Docker / Kubernetes / Linux HomeLab stacks running LiteLLM Proxy, multi-GPU vLLM, Open WebUI, and Ollama
+- **Tested Hardware (ZH)**: 运行 LiteLLM 代理网关、多卡 vLLM、Open WebUI 与 Ollama 的多用户 Docker / Kubernetes / Linux 自托管节点
+- **Pinned Versions**: LiteLLM Proxy >= v1.83.0 (Recommended: >= v1.83.9), vLLM >= 0.32.0 (Recommended: v0.35.0+ with HMAC shm handles), Open WebUI >= 0.9.5 (Recommended: >= 0.11.4), Ollama >= 0.34.0 (Recommended: v0.40.25+)
+- **Verified Date**: 2026-12-24
+- **Offline Boundary**: Local Read-Only Stack & Container IPC Audit (Zero External Calls) — The companion script inspects local LiteLLM config YAML, Docker `--ipc` / `/dev/shm` mounts, package versions, and egress metadata route blocks without sending any outbound requests.
+
+**Direct Summary (EN)**: Eliminate second-tier lateral-movement risks behind your AI gateway: fix LiteLLM OIDC 20-char JWT prefix cache collisions (CVE-2026-35030) and /config/update privilege escalation (CVE-2026-35029), vLLM shared-memory pickle RCE (CVE-2026-115912) plus Docker 64MB /dev/shm SIGBUS crashes, Open WebUI file_id IDOR (CVE-2026-45402), and Ollama cross-host blob redirect SSRF (CVE-2026-85180).
+**核心结论 (ZH)**: 封堵自托管 AI 栈网关层与多租户横向渗透死角：逐一修复 LiteLLM OIDC JWT 前 20 字符缓存碰撞绕过（CVE-2026-35030）与 /config/update 越权提权（CVE-2026-35029）、vLLM 共享内存多模态缓存反序列化 RCE（CVE-2026-115912）及 Docker 64MB /dev/shm SIGBUS 崩溃、Open WebUI 知识库 file_id 越权窃取（CVE-2026-45402），以及 Ollama 跨域张量重定向 SSRF（CVE-2026-85180）。
+
+**Known Limits & Failure Boundaries**:
+- Never set `ipc: host` in Docker Compose to work around vLLM `/dev/shm` exhaustion—`ipc: host` exposes host POSIX shared memory segments across containers; use private `shm_size: "16gb"` instead.
+- Blocking `/config/update` at Nginx protects external callers, but internal read-only LiteLLM dashboard roles still require upgrading LiteLLM to `>= v1.83.0` (`>= v1.83.9`).
+- [ZH] 切勿为了省事用 `ipc: host` 解决 vLLM `/dev/shm` 空间不足——`ipc: host` 会把宿主机所有 POSIX 共享内存段暴露给同机其他容器，应改用容器独立 `shm_size: "16gb"`。
+- [ZH] 在 Nginx 反代层封禁 `/config/update` 虽能阻挡外部直连，但仍须将 LiteLLM 升级至 `>= v1.83.0`（推荐 `>= v1.83.9`）以修复内部只读角色提权与 JWT 缓存键碰撞。
+
+#### 1. When the Security Gateway Itself Leaks: LiteLLM CVE-2026-35030 & CVE-2026-35029 plus Open WebUI CVE-2026-45402 / 1. 当安全网关自身成为突破口：LiteLLM CVE-2026-35030/35029 与 Open WebUI 知识库 IDOR
+Many HomeLab and enterprise teams put **LiteLLM Proxy** and **Open WebUI** in front of local Ollama/vLLM backends assuming the gateway layer guarantees tenant isolation. Three 2026 advisories break that assumption on unpatched builds: **(1) LiteLLM `CVE-2026-35030`**—when `enable_jwt_auth: true` is configured, LiteLLM previously keyed its OIDC `userinfo` cache using only the first 20 characters of the Bearer JWT (`token[:20]`); because standard RS256/ES256 JWT headers (`eyJhbGciOiJSUzI1NiIs...`) share identical Base64URL prefixes exceeding 20 characters, distinct users collided on the same cached identity (`sha256(token)` fixes this in `v1.83.0+`); **(2) LiteLLM `CVE-2026-35029`**—missing RBAC validation on `/config/update` let low-privilege authenticated tokens mutate runtime proxy settings toward arbitrary file read or RCE; and **(3) Open WebUI `CVE-2026-45402` (CVSS 8.1)**—folder and knowledge-base attachment endpoints accepted arbitrary `file_id` UUIDs without verifying caller ownership, letting a regular user bind and exfiltrate another user’s private RAG uploads (`fixed >= 0.9.5`).
+许多团队将 **LiteLLM Proxy** 与 **Open WebUI** 部署在 Ollama / vLLM 前端充当统一鉴权与多租户网关，却忽视了网关与知识库层自身的隔离漏洞：**（1）LiteLLM `CVE-2026-35030`**：开启 `enable_jwt_auth: true` 时，旧版 OIDC `userinfo` 缓存仅截取 JWT 前 20 个字符（`token[:20]`）作为缓存键；由于标准 RS256/ES256 JWT 头部（`eyJhbGciOiJSUzI1NiIs...`）前 20 个 Base64URL 字符完全相同，不同用户的令牌会直接命中同一缓存身份造成会话劫持（`v1.83.0+` 改为完整 `sha256(token)` 修复）；**（2）LiteLLM `CVE-2026-35029`**：`/config/update` 接口缺少严格管理员角色校验，任何低权限已登录账号均可篡改代理运行时配置并进一步触发任意文件读取或 RCE；**（3）Open WebUI `CVE-2026-45402`（CVSS 8.1）**：文件夹与知识库关联接口未校验传入 `file_id` 的归属权，普通成员只要获知 UUID 即可将他人私有文档挂载至自己的知识库并导出窃取（`>= 0.9.5` 修复）。
+
+**Multi-User AI Gateway, Shared-Memory & Blob-Redirect CVE Remediation Matrix / 多租户 AI 网关、共享内存缓存与模型拉取重定向 CVE 修复对照表**
+| CVE ID (CVE 编号) | Component & Trigger Condition (受影响组件与触发条件) | Impact / Failure Mode (危害与故障表现) | Fixed Baseline & Defense (安全版本与加固措施) |
+| --- | --- | --- | --- |
+| `CVE-2026-35030` / `CVE-2026-35030` | LiteLLM (`enable_jwt_auth: true`) / LiteLLM（开启 `enable_jwt_auth`） | OIDC `token[:20]` cache collision hijack / JWT 前 20 字符缓存碰撞导致身份冒用 | LiteLLM `>= v1.83.0` (`v1.83.9+`) / 升级 LiteLLM `>= v1.83.0`（推荐 `v1.83.9+`） |
+| `CVE-2026-35029` / `CVE-2026-35029` | LiteLLM (`/config/update` API) / LiteLLM（`/config/update` 接口） | Read-only user config mutation / RCE / 低权限用户篡改配置提权至文件读取/RCE | LiteLLM `>= v1.83.9` + block `/config/*` / 升级 `>= v1.83.9` 并在反代层封禁 `/config/*` |
+| `CVE-2026-115912` / `115915` / `CVE-2026-115912` / `115915` | vLLM (`--mm-processor-cache-type shm` & `ImageMediaIO`) / vLLM（`shm` 多模态缓存与图像解析） | Forged shm handle `pickle.loads()` RCE (`8.8`) / 伪造共享内存句柄触发 `pickle` RCE（`8.8`） | vLLM `>= 0.32.0` (`v0.35.0+`) + private `shm_size` / vLLM `>= 0.32.0`（HMAC 签名）+ 独立 `shm_size` |
+| `CVE-2026-45402` / `CVE-2026-45402` | Open WebUI knowledge/folder `file_id` / Open WebUI 知识库/目录绑定 `file_id` | Cross-user private RAG file exfiltration (`8.1`) / 跨用户挂载窃取或覆盖他人私有文档（`8.1`） | Open WebUI `>= 0.9.5` (`>= 0.11.4`) / 升级 Open WebUI `>= 0.9.5`（推荐 `>= 0.11.4`） |
+| `CVE-2026-85180` / `102697` / `CVE-2026-85180` / `102697` | Ollama blob pull redirect & exp. agent bash / Ollama 拉取重定向与实验性 Agent Bash | 302/307 SSRF to IMDS/LAN & shell bypass / 跨域重定向 SSRF 探测内网/元数据与命令绕过 | Ollama `>= 0.34.0` (`v0.40.25+`) + IMDSv2 hop=1 / 升级 `v0.40.25+`、仅信官方源并设 IMDSv2 `hop=1` |
+
+#### 2. Fixing vLLM Multimodal /dev/shm SIGBUS Crashes Without Opening CVE-2026-115912 Exposure / 2. 正确解决 vLLM 多模态 /dev/shm SIGBUS 崩溃且不引入共享内存越权风险
+When serving high-resolution VLMs (`Qwen3.5-VL`, `GLM-5.4`, `Muse-Glimmer-1.5`) across `TP >= 2` workers in Docker, operators frequently hit `RuntimeError: DataLoader worker (pid ...) is killed by signal: Bus error` because Docker defaults `/dev/shm` to **64 MiB**. A dangerous anti-pattern circulating in forum snippets is adding `ipc: host` to `docker-compose.yml`: on unpatched vLLM (`< 0.32.0`), **`CVE-2026-115912` (CVSS 8.8)** allowed forged shared-memory handles and `monotonic_id` metadata under `--mm-processor-cache-type shm` to feed untrusted bytes straight into worker `pickle.loads()`, and `ipc: host` further exposes `/dev/shm` across every sibling container on the host! The clean engineering fix is two-fold: upgrade to **vLLM `>= 0.32.0` (`v0.35.0+`)**—which cryptographically authenticates shm handles via per-instance **HMAC** and hardens `ImageMediaIO` Pillow format bounds (`CVE-2026-115915`)—and allocate a **container-private** `shm_size: "16gb"` with `ipc: shareable` disabled (`ipc: private`).
+在 Docker 中以 `TP >= 2` 多进程部署高分辨率多模态模型（如 `Qwen3.5-VL`、`GLM-5.4`、`Muse-Glimmer-1.5`）时，常会因 Docker 默认 `/dev/shm` 仅有 **64 MiB** 而触发 `Bus error (SIGBUS)` 进程崩溃。不少网帖给出的“快捷解法”是在 Compose 中直接加 `ipc: host`——这在安全上极为危险：在旧版 vLLM（`< 0.32.0`）开启 `--mm-processor-cache-type shm` 时，**`CVE-2026-115912`（CVSS 8.8）** 允许攻击者伪造请求元数据中的共享内存地址与 `monotonic_id`，诱使 Worker 进程对不可信内存字节执行 `pickle.loads()` 导致 RCE，而 `ipc: host` 更会把宿主机整个 `/dev/shm` 暴露给同机所有其他容器！正确做法必须双管齐下：一是将 vLLM 升至 **`>= 0.32.0`（推荐 `v0.35.0+`）** 启用共享内存句柄 **HMAC 签名校验** 与 `ImageMediaIO` Pillow 格式限制（修复 `CVE-2026-115915`）；二是在容器层显式配置独立的 `shm_size: "16gb"` 与 `ipc: private`，严禁跨容器共享 `/dev/shm`。
+```yaml
+services:
+  vllm-vlm:
+    image: vllm/vllm-openai:v0.35.0
+    ipc: private
+    shm_size: "16gb"
+    ports:
+      - "127.0.0.1:8000:8000"
+    command:
+      - "--model=/models/Muse-Glimmer-1.5-30B"
+      - "--tensor-parallel-size=2"
+      - "--mm-processor-cache-type=shm"
+      - "--limit-mm-per-prompt={\"image\":4}"
+    volumes:
+      - /mnt/nvme/models:/models:ro
+
+  litellm-gateway:
+    image: ghcr.io/berriai/litellm:main-v1.83.9
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      - LITELLM_MODE=PRODUCTION
+      - DISALLOW_CONFIG_UPDATE_ENDPOINTS=true
+```
+
+#### 3. Blocking Ollama Cross-Host Blob Redirect SSRF (CVE-2026-85180) & Cloud IMDSv1 Exfiltration / 3. 封堵 Ollama 跨域张量重定向 SSRF（CVE-2026-85180）与云主机元数据泄露
+Even if you block external callers from hitting `/api/pull` (`CVE-2026-108836`), pulling an untrusted community manifest on **Ollama `0.30.0–0.33.2`** triggered **`CVE-2026-85180`**: when fetching tensor layer blobs, the registry client followed cross-host HTTP `302/307` redirects without stripping internal network targets, letting a malicious third-party registry redirect your server’s `GET` requests toward cloud instance metadata (`169.254.169.254`) or private LAN admin endpoints. Alongside upgrading Ollama to **`v0.40.25+`** (which also ensures `CVE-2026-102697` experimental agent Bash approval hardening is present), enforce **IMDSv2 with `HttpPutResponseHopLimit=1`** on AWS/cloud GPU instances (so containerized processes one bridge hop away cannot acquire session tokens) and restrict Ollama’s egress firewall to trusted model registries only.
+即便已在反向代理层拦截了外部直连 `/api/pull`（防范 `CVE-2026-108836`），管理员在 **Ollama `0.30.0–0.33.2`** 上手动从第三方不可信源拉取模型清单时仍可能触发 **`CVE-2026-85180`**：旧版拉取张量分片（Blob）时未严格校验跨域 HTTP `302/307` 重定向目标，恶意镜像源可将服务端请求重定向至云主机实例元数据地址（`169.254.169.254`）或内网管理接口。除立即将 Ollama 升级至 **`v0.40.25+`**（同步涵盖 `CVE-2026-102697` 实验性 Agent Bash 审批语法注入修复）外，云上 GPU 节点务必强制开启 **IMDSv2 并将 `HttpPutResponseHopLimit` 设为 `1`**（利用网桥跳数天然阻断容器内 SSRF 读取宿主机 IAM 凭据），同时在出口防火墙限制仅允许访问可信模型仓库域名。
+```bash
+# 1. Verify no AI container runs with dangerous --ipc=host
+docker ps -q | xargs -r docker inspect --format '{{.Name}} IpcMode={{.HostConfig.IpcMode}} ShmSize={{.HostConfig.ShmSize}}'
+
+# 2. Verify LiteLLM >= 1.83.0 and Ollama >= 0.34.0 (recommended v0.40.25+)
+python3 -c 'import importlib.metadata as m; print("litellm:", m.version("litellm"))' 2>/dev/null || true
+ollama --version
+
+# 3. Defense-in-depth on Linux cloud GPU hosts: drop container bridge traffic to IMDS (169.254.169.254)
+sudo iptables -C DOCKER-USER -d 169.254.169.254/32 -j DROP 2>/dev/null || \
+  sudo iptables -I DOCKER-USER 1 -d 169.254.169.254/32 -j DROP
+```
+
+#### Frequently Asked Questions (FAQs)
+- **Q**: Am I affected by LiteLLM CVE-2026-35030 if I only authenticate with static LITELLM_MASTER_KEY / virtual API keys? / 如果 LiteLLM 仅使用静态虚拟 API Key 鉴权、未开启 OIDC JWT，会触发 CVE-2026-35030 吗？
+  **A**: `CVE-2026-35030` specifically requires `enable_jwt_auth: true` (OIDC Bearer JWT caching). However, `CVE-2026-35029` (`/config/update` broken access control) still impacts deployments that issue non-admin virtual/user tokens, so upgrading to `>= v1.83.9` is mandatory either way. (`CVE-2026-35030` 仅在开启 `enable_jwt_auth: true` 时触发；但同批披露的 `CVE-2026-35029`（`/config/update` 越权篡改配置）仍会影响发放了非管理员虚拟 Key 的实例，因此无论是否启用 OIDC 都应升级至 `>= v1.83.9`。)
+- **Q**: Does disabling --mm-processor-cache-type shm hurt single-GPU vLLM multimodal throughput? / 单卡部署 vLLM 多模态模型时，不开启 shm 共享内存缓存会影响吞吐吗？
+  **A**: On a single GPU (`TP=1`) with in-process preprocessing, default in-memory (`lru`) caching avoids POSIX `/dev/shm` serialization altogether with zero throughput penalty. Shared-memory caching (`shm`) is only needed across multi-process `TP > 1` workers—where `vLLM >= 0.32.0` protects handles with HMAC signatures. (单卡（`TP=1`）进程内预处理直接使用默认内存 `lru` 缓存即可，无需经过 POSIX `/dev/shm` 序列化且无性能损失；仅在 `TP > 1` 多进程共享预处理结果时才需 `shm` 模式，此时升级至 `vLLM >= 0.32.0` 即可通过 HMAC 签名安全启用。)
+- **Q**: How do I check if any private files were attached across users via Open WebUI CVE-2026-45402? / 升级 Open WebUI 后，如何排查此前是否有私有文件被跨用户关联到他人知识库？
+  **A**: Query your Open WebUI SQLite/PostgreSQL database joining `knowledge` (or `knowledge_file`) against `file` and check rows where `knowledge.user_id != file.user_id` on private collections, then revoke unexpected links. (可在 Open WebUI 的 SQLite 或 PostgreSQL 数据库中联表查询 `knowledge`（或 `knowledge_file` 关联表）与 `file` 表，筛选私有知识库中 `knowledge.user_id != file.user_id` 的异常绑定记录并予以清理。)
 
 ---
 
@@ -9208,6 +9402,7 @@ IFACE="enp1s0f0np0"
 HEAD_IP="192.168.10.1"
 MODEL="Qwen/Qwen3-235B-A22B-FP8"
 PP_SIZE="2"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Flushing Linux VFS Page Cache on GB10 128GB Unified Memory ==="
 sync && echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
@@ -9235,7 +9430,7 @@ python3 -m vllm.entrypoints.openai.api_server \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.88 \
   --enable-prefix-caching \
-  --host 0.0.0.0 --port 8000
+  --host "$HOST" --port 8000
 
 ```
 
@@ -9356,6 +9551,7 @@ ENGINE="ik_llama"
 MODEL_PATH="/mnt/nvme/models/DeepSeek-R1-671B-IQ4_XS.gguf"
 THREADS="32"
 CTX="32768"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing NUMA Topology & Disabling Linux Auto-NUMA Thrashing ==="
 sudo sysctl -w kernel.numa_balancing=0 >/dev/null || true
@@ -9381,7 +9577,7 @@ else
     -ot "blk\.[0-9]+\.ffn_.*_exps\.weight=CPU" \
     -fa -ctk q8_0 -ctv q8_0 \
     -c "$CTX" -t "$THREADS" \
-    --host 0.0.0.0 --port 8080
+    --host "$HOST" --port 8080
 fi
 
 ```
@@ -9398,6 +9594,7 @@ MAIN_MODEL="./models/Qwen3-14B-Instruct-Q4_K_M.gguf"
 DRAFT_MODEL="./models/Qwen3-0.6B-Instruct-Q8_0.gguf"
 DRAFT_TOKENS="12"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/2] Inspecting Blackwell GPU VRAM, ECC Mode & GDDR7 P-State ==="
 nvidia-smi --query-gpu=name,memory.total,ecc.mode.current,power.draw,power.limit --format=csv
@@ -9409,7 +9606,7 @@ echo "=== [2/2] Starting llama-server with Speculative Decoding (--draft-max $DR
   --gpu-layers 99 --gpu-layers-draft 99 \
   --draft-max "$DRAFT_TOKENS" --draft-min 4 --draft-p-min 0.75 \
   -c 32768 -fa -ctk q8_0 -ctv q8_0 \
-  --host 0.0.0.0 --port "$PORT"
+  --host "$HOST" --port "$PORT"
 
 ```
 
@@ -9424,13 +9621,14 @@ set -euo pipefail
 PLATFORM="hailo10h"
 MODEL_TAG="qwen2.5-instruct:1.5b"
 PORT="11434"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing Edge Accelerator Platform: $PLATFORM ==="
 if [ "$PLATFORM" = "hailo10h" ]; then
   lspci | grep -i "Hailo" || echo "[WARN] Hailo-10H not detected on PCIe bus!"
   hailortcli fw-control identify || true
   echo "=== [2/3] Starting hailo-ollama on Dedicated 8GB NPU RAM (Port $PORT) ==="
-  HAILO_OLLAMA_HOST="0.0.0.0:$PORT" hailo-ollama serve &
+  HAILO_OLLAMA_HOST="${HOST}:$PORT" hailo-ollama serve &
   sleep 2
   curl -sS "http://127.0.0.1:$PORT/api/tags" || true
 elif [ "$PLATFORM" = "rk3588" ]; then
@@ -9608,6 +9806,7 @@ MODEL="./models/Qwen3-30B-A3B-Q4_K_M.gguf"
 NCMOE="16"
 THREADS="12"
 CTX="32768"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Checking GPU Free VRAM & PCIe Link State ==="
 if command -v nvidia-smi >/dev/null 2>&1; then
@@ -9624,7 +9823,7 @@ echo "=== [3/3] Starting Hybrid MoE Server (-ngl 99 --n-cpu-moe $NCMOE, Attentio
   --n-cpu-moe "$NCMOE" \
   -fa -ctk q8_0 -ctv q8_0 \
   -c "$CTX" -t "$THREADS" \
-  --host 0.0.0.0 --port 8080
+  --host "$HOST" --port 8080
 
 ```
 
@@ -9682,6 +9881,7 @@ set -euo pipefail
 MODEL="./models/Qwen3-30B-A3B-Q4_K_M.gguf"
 CTX="32768"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Probing PCIe Slot Power, ECC State & Accelerator Backend ==="
 if command -v nvidia-smi >/dev/null 2>&1; then
@@ -9704,7 +9904,7 @@ echo "=== [3/3] Starting Low-Power 24/7 HomeLab llama-server on Port $PORT ==="
   -ngl 99 -fa \
   -ctk q8_0 -ctv q8_0 \
   -c "$CTX" \
-  --host 0.0.0.0 --port "$PORT"
+  --host "$HOST" --port "$PORT"
 
 ```
 
@@ -9719,6 +9919,7 @@ set -euo pipefail
 MODEL="/nvme/models/DeepSeek-R1-671B-Q4_K_M.gguf"
 NCMOE="42"
 THREADS="64"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Auditing CPU Architecture, AVX-512 / ARMv9 SVE2 & NUMA Topology ==="
 lscpu | grep -E "Model name|Architecture|Socket|NUMA|avx512" || true
@@ -9737,7 +9938,7 @@ numactl --interleave=all ./build/bin/llama-server \
   -ngl 99 --n-cpu-moe "$NCMOE" \
   -fa -ctk q8_0 -ctv q8_0 \
   -c 32768 -t "$THREADS" \
-  --host 0.0.0.0 --port 8080
+  --host "$HOST" --port 8080
 
 ```
 
@@ -9752,6 +9953,7 @@ set -euo pipefail
 MODEL="./models/Qwen3-30B-A3B-Q4_K_M.gguf"
 CTX="32768"
 SPLIT="layer"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing PCIe Link Negotiation (OCuLink / TB5 x4 vs Internal) & TGP Power Cap ==="
 nvidia-smi --query-gpu=index,name,power.draw,power.limit,memory.total,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv
@@ -9766,7 +9968,7 @@ echo "=== [3/3] Starting llama-server (--split-mode $SPLIT avoids eGPU AllReduce
   -ngl 99 --split-mode "$SPLIT" \
   -fa -ctk q8_0 -ctv q8_0 \
   -c "$CTX" \
-  --host 0.0.0.0 --port 8080
+  --host "$HOST" --port 8080
 
 ```
 
@@ -9832,6 +10034,7 @@ MODEL="./models/Qwen3.5-35B-A3B-Q4_K_M.gguf"
 CTX="131072"
 WIRED="55296"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Auditing Host Memory Ceiling (Apple Silicon Metal vs Linux CUDA) ==="
 if [ "$(uname -s)" = "Darwin" ]; then
@@ -9855,7 +10058,7 @@ echo "=== [3/3] Starting llama-server (Context=$CTX, --jinja & --cache-reuse pre
   -ngl 99 --jinja --cache-reuse 256 \
   -fa -ctk q8_0 -ctv q8_0 \
   -c "$CTX" -ub 2048 -b 2048 \
-  --host 0.0.0.0 --port "$PORT"
+  --host "$HOST" --port "$PORT"
 
 ```
 
@@ -9871,6 +10074,7 @@ MODE="cuda48g"
 MODEL="Qwen/Qwen3.6-35B-A3B-FP8"
 PL_WATTS="350"
 PORT="8000"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/3] Enumerating PCIe Gen4/Gen5 Link Width, Airflow & BAR Mapping ==="
 lspci -nn | grep -iE "VGA|3D|Processing|Furiosa|Huawei" || true
@@ -9881,7 +10085,7 @@ if [ "$MODE" = "furiosa" ]; then
   echo "Note: Ensure chassis airflow keeps passive RNGD die < 78C under sustained prefill!"
   echo "=== [3/3] Launching furiosa-llm OpenAI Server on port $PORT ==="
   furiosa-llm serve "$MODEL" \
-    --host 0.0.0.0 \
+    --host "$HOST" \
     --port "$PORT"
 elif [ "$MODE" = "cuda48g" ]; then
   echo "=== [2/3] Auditing Clamshell RTX 4090 48GB Blower & Clamping Power to ${PL_WATTS}W ==="
@@ -9894,7 +10098,7 @@ elif [ "$MODE" = "cuda48g" ]; then
     --max-model-len 65536 \
     --gpu-memory-utilization 0.92 \
     --enable-prefix-caching \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "ascend" ]; then
   echo "=== [2/3] Auditing Huawei Atlas 300I Duo (2x 48GB Ascend 310P Dies) via npu-smi ==="
   npu-smi info
@@ -9959,6 +10163,7 @@ MODE="sglang_radix"
 MODEL="Qwen/Qwen3.6-35B-A3B"
 TP="1"
 PORT="30000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "sglang_radix" ]; then
   echo "=== [SGLang Mode] Launching RadixAttention + FP8 KV Cache + Eagle-3/MTP Server on Port $PORT ==="
@@ -9970,7 +10175,7 @@ if [ "$MODE" = "sglang_radix" ]; then
     --context-length 65536 \
     --mem-fraction-static 0.88 \
     --chunked-prefill-size 8192 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "vllm_apc" ]; then
   echo "=== [vLLM Mode] Launching PagedAttention + Automatic Prefix Caching + FP8 KV on Port $PORT ==="
   vllm serve "$MODEL" \
@@ -9979,7 +10184,7 @@ elif [ "$MODE" = "vllm_apc" ]; then
     --kv-cache-dtype fp8 \
     --max-model-len 65536 \
     --gpu-memory-utilization 0.90 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "rbln_npu" ]; then
   echo "=== [Rebellions NPU Mode] Auditing ATOM-Max (64GB 4-Die RBLN-CA25) via rbln-smi ==="
   rbln-smi
@@ -9999,7 +10204,7 @@ elif [ "$MODE" = "rbln_npu" ]; then
     --device rbln \
     --max-num-seqs 4 \
     --max-model-len 32768 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 else
   echo "Unknown ENGINE_MODE=$MODE (expected: sglang_radix | vllm_apc | rbln_npu)" >&2
   exit 1
@@ -10019,6 +10224,7 @@ BACKEND="bitnet_cpu"
 BITNET_GGUF="models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf"
 NPU_MODEL="meta-llama/Llama-3.1-8B-Instruct"
 THREADS="4"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$BACKEND" = "bitnet_cpu" ]; then
   echo "=== [BitNet b1.58 Mode] Running Native 1.58-Bit Ternary ({-1,0,+1}) I2_S LUT Kernel on $THREADS Cores ==="
@@ -10041,7 +10247,7 @@ elif [ "$BACKEND" = "mobilint_pcie" ]; then
   vllm serve "$NPU_MODEL" \
     --device mblt \
     --max-model-len 8192 \
-    --host 0.0.0.0 --port 8000
+    --host "$HOST" --port 8000
 else
   echo "Unknown EDGE_BACKEND=$BACKEND (expected: bitnet_cpu | axelera_m2 | mobilint_pcie)" >&2
   exit 1
@@ -10185,6 +10391,7 @@ HEAD_IP="10.10.12.1"
 MODEL="deepseek-ai/DeepSeek-V4.1-Flash-NVFP4"
 KV_DIR="/nvme/lmcache_gds"
 MAX_GB="512"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Auditing ConnectX-7 200GbE Ring MTU 9000, Diagonal IP Forwarding & GDS ==="
 IFS=',' read -ra DEV_ARR <<< "$IFACES"
@@ -10218,7 +10425,7 @@ exec vllm serve "$MODEL" \
   --quantization nvfp4 \
   --max-model-len 131072 \
   --kv-transfer-config '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}' \
-  --host 0.0.0.0 --port 8000
+  --host "$HOST" --port 8000
 
 ```
 
@@ -10275,6 +10482,7 @@ MODEL="./models/Qwen3.8-27B-Q4_K_M.gguf"
 W_DDR="10"
 W_CXL="3"
 PORT="8080"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "amd_iommu_perfopt" ]; then
   echo "=== [AMD Ryzen UMA] Auditing Linux Kernel & IOMMU PerfOpt Identity Bypass ==="
@@ -10298,7 +10506,7 @@ elif [ "$MODE" = "axelera_europa_audit" ]; then
   echo "=== [Axelera Edge 232p / Server 250p] Checking PCIe x4/x4/x4/x4 Bifurcation & Launching axllm ==="
   EUROPA_COUNT="$(lspci | grep -ci 'Axelera' || true)"
   echo "Detected Axelera AIPU PCIe endpoints: $EUROPA_COUNT (Server 250p requires 4 via x4/x4/x4/x4 bifurcation)"
-  exec axllm serve "$MODEL" --host 0.0.0.0 --port "$PORT"
+  exec axllm serve "$MODEL" --host "$HOST" --port "$PORT"
 else
   echo "Unknown TUNE_MODE=$MODE (expected: amd_iommu_perfopt | cxl_weighted_interleave | axelera_europa_audit)" >&2
   exit 1
@@ -10364,6 +10572,7 @@ MODEL="Qwen/Qwen3-235B-A22B-FP8"
 KV_DIR="/mnt/trusta-t7p5-kv"
 DRAM_GB="192"
 PORT="8100"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [SC26 Storage & Accelerator Audit] Checking PCIe Gen5 NVMe Links & CPU AMX ==="
 lspci -vv 2>/dev/null | grep -E 'Non-Volatile|LnkSta:' | head -n 16 || true
@@ -10383,14 +10592,14 @@ if [ "$MODE" = "trusta_tiered_kv_vllm" ]; then
     --enable-prefix-caching \
     --gpu-memory-utilization 0.90 \
     --kv-transfer-config '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}' \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "disagg_prefill_node" ]; then
   echo "=== [Disaggregated Prefill Node] Serving Compute-Bound Prefill Producer on Port $PORT ==="
   exec vllm serve "$MODEL" \
     --max-model-len 131072 \
     --gpu-memory-utilization 0.92 \
     --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer"}' \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "disagg_decode_htx301" ]; then
   echo "=== [MiTAC G4520G6 + 8x Skymizer HTX301-4S] Auditing 32x PCIe Decode Endpoints (4x HTX301 per Card) ==="
   HTX_COUNT="$(lspci | grep -ciE 'Skymizer|HTX301' || true)"
@@ -11413,6 +11622,7 @@ MODE="p7_preflight"
 MODEL="Amazon-FMR/Ergo"
 CTX="1048576"
 PORT="30000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "p7_preflight" ]; then
   echo "=== [1/3] NVIDIA Rubin HBM4 Capacity Check (288 GB/GPU -> 2 TB P7-Rubin / 20.7 TB NVL72) ==="
@@ -11431,7 +11641,7 @@ elif [ "$MODE" = "sglang_p7_tp8_ep8" ]; then
     --kv-cache-dtype fp8_e4m3 \
     --context-length "$CTX" \
     --mem-fraction-static 0.88 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "vllm_p7_tp8_ep8" ]; then
   echo "=== [vLLM v0.34.x TP8 + Expert Parallel · EC2 P7-Rubin 2 TB HBM4 · $MODEL @ $CTX Ctx] ==="
   exec vllm serve "$MODEL" \
@@ -11441,7 +11651,7 @@ elif [ "$MODE" = "vllm_p7_tp8_ep8" ]; then
     --max-model-len "$CTX" \
     --enable-prefix-caching \
     --gpu-memory-utilization 0.90 \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 elif [ "$MODE" = "sglang_nvl72_ep72" ]; then
   echo "=== [SGLang NVL72 EP72 Disaggregated Template · P7-VeraRubin 20.7 TB HBM4] ==="
   echo "Export NCCL_NET_GDR_LEVEL=SYS and FI_PROVIDER=efa across NVL72 ranks; split Prefill (TP8) and Decode (DP9 x TP8 / EP72)."
@@ -11683,6 +11893,7 @@ MODEL_DIR="/mnt/nvme-raid0/MiniMax-M4-NVFP4"
 KV_DIR="/mnt/nvme-kv-tier"
 DIST_ADDR="10.90.0.1:29500"
 PORT="8000"
+HOST="${HOST:-127.0.0.1}"
 
 if [ "$MODE" = "audit" ]; then
   echo "=== [1/4] Arm Vera CPU + RTX PRO 6000 Blackwell 96GB GDDR7 Topology ==="
@@ -11722,7 +11933,7 @@ elif [ "$MODE" = "sglang_mflashkv_2node" ]; then
     --mem-fraction-static 0.88 \
     --enable-hierarchical-cache \
     --hicache-storage-backend file \
-    --host 0.0.0.0 --port "$PORT"
+    --host "$HOST" --port "$PORT"
 else
   echo "Unknown RUN_MODE=$MODE" >&2
   exit 1
@@ -11911,7 +12122,8 @@ if [ "$MODE" = "audit" ]; then
   exit 0
 elif [ "$MODE" = "serve_hy4" ]; then
   echo "=== [vLLM v0.35.0 / Hy4 · Tencent Hy4-FP8 770B-A49B (FLASHMLA_SPARSE + DFly2)] ==="
-  exec docker run --rm --name vllm-hy4 --gpus all --privileged --ipc=host \
+  # For multi-node RoCEv2 RDMA, pass --device=/dev/infiniband explicitly instead of --privileged
+  exec docker run --rm --name vllm-hy4 --gpus all --cap-add=IPC_LOCK --ipc=host \
     -p "${PORT}:8000" -v "${HF_CACHE}:/root/.cache/huggingface" \
     -e VLLM_USE_RUST_FRONTEND=1 \
     -e VLLM_API_KEY="$API_KEY" \
@@ -13162,6 +13374,150 @@ PY
 
 ```
 
+### run-glm54-loop-or-unibox495-openvino-npu.sh (Z.ai GLM-5.4 (754B Loop Transformer vLLM/SGLang), Chuwi UniBox AI495 Pro 192GB & llama.cpp OpenVINO NPU Launcher / Z.ai GLM-5.4（754B 循环 MoE vLLM/SGLang）、驰为 UniBox AI495 Pro 192GB 与 llama.cpp OpenVINO NPU 启动脚本)
+- **URL (EN)**: https://tinker-ai.com/artifacts/glm54-loop-unibox495-openvino-npu-launcher/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/glm54-loop-unibox495-openvino-npu-launcher/
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="unibox495_preflight"
+GLM_MODEL="RadixArk/GLM-5.4-NVFP4"
+TP_SIZE="8"
+GGUF_NPU_MODEL="/mnt/nvme/models/Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+OV_CACHE_DIR="/var/cache/tinker-openvino-ggml"
+BIND_HOST="127.0.0.1"
+BIND_PORT="8000"
+
+echo "=== Tinker AI Lab: GLM-5.4 Loop Transformer / 192GB UniBox-M5Max / OpenVINO NPU Launcher ==="
+echo "Mode=$MODE | Bind=$BIND_HOST:$BIND_PORT"
+
+case "$MODE" in
+  unibox495_preflight)
+    echo "--- Auditing 128GB-192GB Unified Memory (Chuwi UniBox AI495 Pro / BOSGAME M5 Max / Orange Pi 6 Plus) ---"
+    free -h || true
+    if [ -r /sys/class/drm/card0/device/mem_info_gtt_total ]; then
+      GTT_BYTES="$(cat /sys/class/drm/card0/device/mem_info_gtt_total)"
+      echo "Active amdgpu GTT pool (GiB): $((GTT_BYTES / 1024 / 1024 / 1024))"
+    fi
+    if [ -r /proc/cmdline ]; then
+      grep -Eo 'ttm.pages_limit=[0-9]+|amdgpu.gttsize=[0-9]+' /proc/cmdline || \
+        echo "TIP: Add ttm.pages_limit=41943040 (160GB on 192GB PRO 495) or 25165824 (96GB on 128GB AI395)."
+    fi
+    echo "Sizing check: 754B GLM-5.4 NVFP4 (~395GB) exceeds single 192GB UMA (~160GB safe); use 95B-266B sparse MoEs on single 192GB nodes."
+    ;;
+  vllm_glm54_mxfp8)
+    echo "--- Serving GLM-5.4 (78 physical -> 106 looped passes, MLA+DSA + MTP-3) via vLLM ---"
+    exec vllm serve "$GLM_MODEL" \
+      --host "$BIND_HOST" --port "$BIND_PORT" \
+      --tensor-parallel-size "$TP_SIZE" \
+      --attention-backend FLASHINFER_MLA_SPARSE \
+      --kv-cache-dtype nvfp4_ds_mla \
+      --kernel-config '{"sparse_indexer_topk_backend":"flashinfer_gvr2"}' \
+      --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
+      --tool-call-parser glm47 \
+      --reasoning-parser glm47 \
+      --enable-auto-tool-choice
+    ;;
+  sglang_glm54_nvfp4)
+    echo "--- Serving GLM-5.4 NVFP4 (~395GB W4A4 group-16) via SGLang v1.0+ HiCache ---"
+    exec sglang serve \
+      --model-path "$GLM_MODEL" \
+      --trust-remote-code \
+      --tp-size "$TP_SIZE" \
+      --moe-runner-backend flashinfer_trtllm \
+      --enable-hierarchical-cache \
+      --hicache-size 128 \
+      --speculative-algorithm EAGLE \
+      --speculative-num-steps 5 \
+      --host "$BIND_HOST" --port "$BIND_PORT"
+    ;;
+  llamacpp_openvino_npu)
+    echo "--- Offloading Raw GGUF to Intel NPU (/dev/accel/accel0) via llama.cpp ggml-openvino ---"
+    if [ ! -e /dev/accel/accel0 ]; then
+      echo "ERROR: /dev/accel/accel0 not found. Check intel_vpu kernel driver or Docker --device /dev/accel." >&2
+      exit 1
+    fi
+    mkdir -p "$OV_CACHE_DIR"
+    export GGML_OPENVINO_DEVICE="NPU"
+    export GGML_OPENVINO_PREFILL_CHUNK_SIZE="128"
+    export GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR="$OV_CACHE_DIR"
+    exec llama-server -m "$GGUF_NPU_MODEL" -c 4096 --host "$BIND_HOST" --port "$BIND_PORT"
+    ;;
+  *)
+    echo "Unknown DEPLOY_MODE: $MODE" >&2
+    exit 1
+    ;;
+esac
+
+```
+
+### audit-litellm-vllm-shm-openwebui-idor.sh (Multi-User AI Gateway, /dev/shm IPC & RAG IDOR Auditor (LiteLLM 35030/35029, vLLM 115912, Open WebUI 45402, Ollama 85180) / 多租户 AI 网关、共享内存与知识库越权只读审计脚本（LiteLLM 35030/35029 · vLLM 115912 · Open WebUI 45402 · Ollama 85180）)
+- **URL (EN)**: https://tinker-ai.com/artifacts/ai-gateway-shm-idor-cve-auditor/
+- **URL (ZH)**: https://tinker-ai.com/zh/artifacts/ai-gateway-shm-idor-cve-auditor/
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+LITELLM_CFG="/etc/litellm/config.yaml"
+LITELLM_PORT="4000"
+OWUI_DB="/var/lib/open-webui/webui.db"
+OWUI_CONTAINER="open-webui"
+REPORT_OUT="/tmp/tinker-gateway-shm-idor-audit.txt"
+
+{
+  echo "=== Tinker AI Lab: Gateway / /dev/shm IPC / RAG IDOR Audit ($(date -u +%Y-%m-%dT%H:%M:%SZ)) ==="
+
+  echo "--- [1/4] LiteLLM CVE-2026-35030 (OIDC token[:20] collision) & CVE-2026-35029 (/config/update) ---"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - <<'PY'
+import importlib.metadata as m
+try:
+    print("litellm installed version:", m.version("litellm"), "(require >= 1.83.0, recommended >= 1.83.9)")
+except Exception:
+    print("INFO: litellm not installed in host python3 (check container image tag).")
+PY
+  fi
+  if [ -r "$LITELLM_CFG" ]; then
+    grep -En 'enable_jwt_auth|config/update' "$LITELLM_CFG" || echo "OK: no enable_jwt_auth match in $LITELLM_CFG."
+  else
+    echo "INFO: LiteLLM config '$LITELLM_CFG' not present on host filesystem."
+  fi
+
+  echo "--- [2/4] vLLM CVE-2026-115912 / 115915 (--mm-processor-cache-type shm & Docker IpcMode) ---"
+  if command -v docker >/dev/null 2>&1; then
+    for CID in $(docker ps -q); do
+      docker inspect "$CID" --format 'Container={{.Name}} Image={{.Config.Image}} IpcMode={{.HostConfig.IpcMode}} ShmSize={{.HostConfig.ShmSize}}'
+    done | tee /dev/stderr | grep -E 'IpcMode=host' && \
+      echo "WARN: Found container using --ipc=host! Switch to private --shm-size=16g." || \
+      echo "OK: zero running containers use --ipc=host."
+  fi
+  ps aux | grep -E '[v]llm' | grep -E 'mm-processor-cache-type[= ]+shm' && \
+    echo "NOTE: shm multimodal cache active — ensure vLLM >= 0.32.0 (v0.35.0+ recommended) for HMAC shm handles." || \
+    echo "OK: no host vLLM process using shm multimodal cache."
+
+  echo "--- [3/4] Open WebUI CVE-2026-45402 (Cross-User file_id IDOR — require >= 0.9.5 / >= 0.11.4) ---"
+  if command -v docker >/dev/null 2>&1 && docker ps -a --format '{{.Names}}' | grep -qx "$OWUI_CONTAINER"; then
+    docker inspect "$OWUI_CONTAINER" --format 'OpenWebUI Image={{.Config.Image}} Created={{.Created}}'
+  fi
+  if [ -r "$OWUI_DB" ] && command -v sqlite3 >/dev/null 2>&1; then
+    echo "Checking read-only SQLite knowledge/file ownership mismatches (if tables exist)..."
+    sqlite3 -readonly "$OWUI_DB" \
+      "SELECT COUNT(*) AS tables_found FROM sqlite_master WHERE type='table' AND name IN ('knowledge','file');" || true
+  fi
+
+  echo "--- [4/4] Ollama CVE-2026-85180 / 102697 & Cloud IMDS (169.254.169.254) Bridge Check ---"
+  if command -v ollama >/dev/null 2>&1; then
+    ollama --version
+  fi
+  if command -v ss >/dev/null 2>&1; then
+    ss -tlnp | grep -E ":($LITELLM_PORT|11434|8000)\b" || echo "OK: no listeners on audited ports."
+  fi
+  echo "Defense-in-depth: upgrade Ollama >= v0.40.25, set cloud IMDSv2 hop-limit=1, and drop DOCKER-USER -> 169.254.169.254/32."
+} | tee "$REPORT_OUT"
+
+```
+
 ## Local LLM Hardware Usable Limits & Model Presets Reference
 
 - **Apple Silicon Mac (16GB Unified)** (Apple Silicon Mac（16GB 统一内存）): Total Memory 16 GB | Safe Usable Ceiling: **11.5 GB** | Bandwidth: 120 GB/s — macOS reserves ~4.5GB for OS & WindowServer; exceeding ~11.5GB triggers SSD swap and severe slowdown.
@@ -13325,6 +13681,10 @@ PY
 - **ACEMAGIC F9A Pro (Ryzen AI Max+ PRO 495 · 192GB LPDDR5X-8533 · 160GB VRAM · OCuLink · 131 TOPS)** (ACEMAGIC F9A Pro（PRO 495 · 192GB LPDDR5X-8533 / 160GB 显存 · OCuLink · 131 TOPS）): Total Memory 192 GB | Safe Usable Ceiling: **160 GB** | Bandwidth: 273 GB/s — CNC aluminum AI mini workstation powered by AMD Ryzen AI Max+ PRO 495 (16C/32T Zen 5, 40-CU Radeon 8065S, 131 total TOPS) with 192GB LPDDR5X-8533 unified memory (~273 GB/s), dedicating up to 160GB to iGPU VRAM alongside OCuLink, USB4, dual 2.5GbE, and Wi-Fi 7. Ideal for 100B+ MoE residency (Mistral 5 Nano / Qwen3.5-122B) and multi-agent local stacks.
 - **ACEMAGIC M1A Pro+ (Ryzen AI Max+ 395 · 128GB LPDDR5X · 96GB VRAM · Triple M.2 · Dual 2.5GbE)** (ACEMAGIC M1A Pro+（395 · 128GB LPDDR5X / 96GB 显存 · 三槽 M.2 · 双 2.5GbE）): Total Memory 128 GB | Safe Usable Ceiling: **96 GB** | Bandwidth: 256 GB/s — Desktop mini PC built on AMD Ryzen AI Max+ 395 (16C/32T Zen 5, Radeon 8060S, 126 total TOPS) with 128GB LPDDR5X-8000/8533 (96GB typical GPU allocation), triple M.2 NVMe slots, Wi-Fi 7, and dual 2.5GbE LAN. Note: verify the PRO+ SKU explicitly, as non-Plus M1A variants use lower-tier SoCs.
 - **Minisforum N5 Max AI NAS (Ryzen AI Max+ 395 · 128GB LPDDR5X-8533 · 96GB VRAM · 5× SATA + Dual 10GbE)** (铭凡 Minisforum N5 Max AI NAS（395 · 128GB LPDDR5X-8533 / 96GB 显存 · 5 盘位 SATA + 双万兆）): Total Memory 128 GB | Safe Usable Ceiling: **96 GB** | Bandwidth: 273 GB/s — Hybrid AI NAS / mini-server appliance pairing AMD Ryzen AI Max+ 395 (16C/32T Zen 5, 40-CU Radeon 8060S, 126 TOPS) with 128GB LPDDR5X-8533 (~273 GB/s, 96GB GPU pool; 64GB SKU also offered), 5× SATA HDD bays + multiple M.2 NVMe slots (up to 200TB total), and dual 10GbE LAN for self-hosted RAG corpora, model caches, and local Ollama v0.40.25 serving.
+- **Chuwi UniBox AI495 Pro (2.9L X-Frame · Ryzen AI Max+ PRO 495 · 192GB LPDDR5X-8533 · 160GB VRAM · OCuLink + Dual 10GbE)** (驰为 Chuwi UniBox AI495 Pro（2.9L X 型机箱 · PRO 495 · 192GB LPDDR5X-8533 / 160GB 显存 · OCuLink + 双万兆）): Total Memory 192 GB | Safe Usable Ceiling: **160 GB** | Bandwidth: 273 GB/s — Late-Dec 2026 global release ($6,999 w/ 2TB SSD; sibling 128GB AI395 @ $3,799): 2.9L X-frame metal mini workstation powered by AMD Ryzen AI Max+ PRO 495 (16C Zen 5 @ 5.2 GHz, 40-CU Radeon 8065S @ 3.0 GHz, 55 TOPS NPU / 131 total TOPS) with 192GB LPDDR5X-8533 (~273 GB/s, up to 160GB VRAM), OCuLink PCIe 4.0 x4, dual 10GbE RJ45, 2× USB4 40Gbps, Wi-Fi 7, and 300W external PSU.
+- **BOSGAME M5 Max (Ryzen AI Max+ PRO 495 · 192GB LPDDR5X-8533 · 160GB VRAM · 120W/85W/55W Switch + OCuLink)** (BOSGAME M5 Max（PRO 495 · 192GB LPDDR5X-8533 / 160GB 显存 · 120W/85W/55W 硬件功耗键 + OCuLink + 双万兆）): Total Memory 192 GB | Safe Usable Ceiling: **160 GB** | Bandwidth: 273 GB/s — Dec 2026 high-value 192GB Gorgon Halo mini workstation ($6,199 introductory batch w/ 2TB NVMe): AMD Ryzen AI Max+ PRO 495 (131 total TOPS), 192GB soldered LPDDR5X-8533 (~273 GB/s, 160GB GPU pool), dual RTL8127 10GbE, OCuLink PCIe 4.0 x4, 2× USB4, and a physical front TDP mode toggle (120W / 85W / 55W) on a 240W adapter.
+- **Minisforum Elite Mini M2 (0.4L · Core Ultra 7 356H Panther Lake · 64GB DDR5-5600 · 50 TOPS NPU / 90 TOPS)** (铭凡 Minisforum Elite Mini M2（0.4L · 酷睿 Ultra 7 356H Panther Lake · 64GB DDR5-5600 · 50 TOPS NPU）): Total Memory 64 GB | Safe Usable Ceiling: **48 GB** | Bandwidth: 89.6 GB/s — Late-Dec 2026 0.4-liter ultra-compact Panther Lake mini PC powered by Intel Core Ultra 7 356H (16C, 40 TOPS Intel Graphics + 50 TOPS dedicated NPU = 90 total TOPS; 2× DDR5-5600 SO-DIMM supporting 64GB–128GB @ 89.6 GB/s, 2× M.2 Gen4, Wi-Fi 7): runs raw GGUF models on `/dev/accel/accel0` via `llama.cpp` `ggml-openvino` (`GGML_OPENVINO_DEVICE=NPU`) plus 30B–35B sparse MoEs in RAM.
+- **Orange Pi 6 Plus SBC Workstation (CIX P1 CD8180 12-Core Arm · 64GB LPDDR5 · 30 TOPS NPU / 45 TOPS · ~$420)** (香橙派 Orange Pi 6 Plus 单板工作站（此芯 P1 CD8180 12 核 Arm · 64GB LPDDR5 · 30 TOPS NPU · 约 $420）): Total Memory 64 GB | Safe Usable Ceiling: **50 GB** | Bandwidth: 102.4 GB/s — High-memory Arm AI SBC (~$400–$450) built on the 6nm CIX P1 (CD8180) 12-core CPU (8× Cortex-A720 + 4× A520), Immortalis-G720 MC10 GPU, and 30 TOPS dedicated NPU (45 system TOPS) with 64GB 128-bit LPDDR5-6400 (102.4 GB/s), dual 5GbE LAN, and 2× PCIe 4.0 x4 M.2 NVMe slots: ~50GB safe Linux pool for low-power 14B–35B MoE serving.
 
 - **Qwen2.5-1.5B-Instruct** (1.54B params, 28 layers, 2 KV heads): Ultra-low-power Raspberry Pi 5 voice loop & sub-100ms IDE FIM tab autocomplete (树莓派 5 极速离线语音对答、低配设备毫秒级 IDE 行间代码补全)
 - **Qwen2.5-3B-Instruct** (3.09B params, 36 layers, 2 KV heads): Edge devices, Raspberry Pi 5 (8GB), ultra-fast RSS/tag classification (边缘设备、树莓派 5 (8GB)、超低延迟 RSS 分类与轻量提取)
@@ -13433,6 +13793,9 @@ PY
 - **Meta Muse Glimmer 1.5 Multimodal (29.6B + 1.8B ViT-G/14 Vision · 31.4B Total · 1M Ctx · Apache 2.0)** (31.4B params, 13 layers, 2 KV heads): Full multimodal Meta Muse-Glimmer-1.5-30B including the ~1.8B ViT-G/14 Perception Encoder for text, image, and video frame reasoning (31.4B combined parameters, 13 global KV layers): targets 32GB RTX 5090 (NVFP4), 64GB–128GB Apple Silicon (MLX v0.33.0 Int8 NAX), or 64GB–128GB Palit XTR Station 395 (包含约 1.8B ViT-G/14 感知编码器的完整多模态版 Meta Muse-Glimmer-1.5-30B（总计 31.4B 参数，支持图文与视频帧推理，仅 13 层全局 KV）：适合 32GB RTX 5090（NVFP4）、64GB–128GB Apple Silicon（MLX v0.33.0 Int8 NAX）或 64GB–128GB Palit XTR Station 395 部署)
 - **Ai2 MolmoWeb2 2B (Compact Pure-Screenshot Browser Agent · 64K Ctx · Ollama v0.40.24 · Apache 2.0)** (2B params, 7 layers, 2 KV heads): Dec 2026 entry-level Apache-2.0 visual browser agent supported natively by Ollama v0.40.24 (MolmoWeb2 prompt renderer preserves literal markup & disables thinking tokens for deterministic replay): fits easily on 8GB laptops, Raspberry Pi 5 / edge boxes, or alongside larger planners on 128GB–192GB unified-memory workstations (2026 年 12 月开源的轻量级 Apache 2.0 纯截图网页智能体，已获 Ollama v0.40.24 原生支持（专属提示词渲染保留字面标记并关闭思考 token 以保障动作回放稳定性）：可在 8GB 笔记本、树莓派 5 等边缘设备运行，或与大模型在 128GB–192GB 工作站双常驻)
 - **Kimi K3.2 Flash [Est. Projection] (1M Ctx · KDA + Stable LatentMoE · Pending Staged Open Weights)** (180B params, 12 layers, 1 KV heads): Architectural VRAM projection for Moonshot AI Kimi K3.2 Flash (launched Dec 2026 API-first with 1M context, native text/image/video input, and always-on adjustable thinking low/high/max; open-weight parameter count pending staged Hugging Face release). Modeled after K3 hybrid KDA + AttnRes + LatentMoE lineage for 128GB–192GB workstation planning (月之暗面 Kimi K3.2 Flash 显存容量推算预设（2026 年 12 月中旬率先上线 API：支持 1M 上下文、原生图文视频与 low/high/max 常驻思考档位；完整开源权重与精确参数量待后续分阶段发布）。按 K3 家族混合 KDA + AttnRes + LatentMoE 架构估算，用于 128GB–192GB 本地工作站提前规划)
+- **Z.ai GLM-5.4 (754B-A32B Loop Transformer · 78→106 Effective Layers · MLA+DSA · 1M Ctx)** (754B params, 106 layers, 1 KV heads): Dec 23, 2026 Z.ai open-weight Loop Transformer (`zai-org/GLM-5.4`): 754B stored (744B MoE w/ 256 routed Top-8 + 1 shared + multimodal vision + 10B NextN/MTP), 78 physical layers running 26 prelude + 28×2 looped middle + 24 coda = 106 logical MLA+DSA KV passes (~56B compute-eq active, 1M ctx). Official MXFP8 (~780GB) & BF16 (~1.5TB) target 8× H200/B200/MI355X (2026 年 12 月 23 日智谱 Z.ai 开源权重的旗舰循环 Transformer（`zai-org/GLM-5.4`）：磁盘 754B（744B 主干 + 多模态视觉 + 10B NextN/MTP 草稿层），78 物理层按「26 前导 + 28 中间循环 2 次 + 24 尾层」执行 106 个逻辑 MLA+DSA KV 层（等效激活约 56B，原生 1M 上下文）；官方 MXFP8（~780GB）与 BF16（~1.5TB）面向 8× H200/B200/MI355X 集群)
+- **RadixArk GLM-5.4-NVFP4 (754B-A32B Experts-Only W4A4 Group-16 · ~395GB Effective · SGLang HiCache)** (633B params, 106 layers, 1 KV heads): Day-0 NVIDIA ModelOpt experts-only W4A4 (group=16) build (`RadixArk/GLM-5.4-NVFP4`) preserving higher-precision MLA attention & 10B MTP head (~395 GB weight footprint across 106 looped passes): runs at Q4 equivalent on 8× H100 (640GB), 4× RTX PRO 6000 (384GB tight), or 512GB Mac Studio (475GB Metal ceiling) (首日基于 NVIDIA ModelOpt 的专家层 W4A4（group=16）混合精度量化版（`RadixArk/GLM-5.4-NVFP4`，保留高精度 MLA 注意力与 10B MTP 头，默认 Q4 等效权重约 395 GB，106 逻辑 KV 层）：可装入 8× H100（640GB）或解锁 475GB 上限的 512GB Mac Studio)
+- **Llama-3.2-1B-Instruct (1.24B Dense · llama.cpp ggml-openvino Intel NPU & Edge SBC Reference)** (1.24B params, 16 layers, 8 KV heads): Ultra-lightweight 1.24B dense reference model (~0.8 GB Q4_K_M / ~1.3 GB Q8_0) validated for zero-conversion GGUF offload onto Intel Core Ultra / Panther Lake NPUs (`GGML_OPENVINO_DEVICE=NPU` via `/dev/accel/accel0` on 0.4L Minisforum Elite Mini M2) and sub-10W Arm SBCs (超轻量 1.24B 稠密基准小模型（Q4_K_M 仅约 0.8 GB，Q8_0 约 1.3 GB），实测可通过 `llama.cpp` `ggml-openvino`（`GGML_OPENVINO_DEVICE=NPU`）在 0.4L 铭凡 Elite Mini M2（356H）等 Intel NPU 上零转换直跑 GGUF，留下全部核显与内存余量给主力工作负载)
 
 ## Interactive Troubleshooter Root Causes & Verified Solutions
 

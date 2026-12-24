@@ -5,6 +5,7 @@ set -euo pipefail
 MODEL="/nvme/models/DeepSeek-R1-671B-Q4_K_M.gguf"
 NCMOE="42"
 THREADS="64"
+HOST="${HOST:-127.0.0.1}"
 
 echo "=== [1/4] Auditing CPU Architecture, AVX-512 / ARMv9 SVE2 & NUMA Topology ==="
 lscpu | grep -E "Model name|Architecture|Socket|NUMA|avx512" || true
@@ -23,4 +24,4 @@ numactl --interleave=all ./build/bin/llama-server \
   -ngl 99 --n-cpu-moe "$NCMOE" \
   -fa -ctk q8_0 -ctv q8_0 \
   -c 32768 -t "$THREADS" \
-  --host 0.0.0.0 --port 8080
+  --host "$HOST" --port 8080
